@@ -5,7 +5,7 @@ modified second order ODE Lorenz equation model from before:
 
 ```@example sensitivity
 using DifferentialEquations, Distributions, EasyModelAnalysis, ModelingToolkit, Plots
-using SciMLBase: successful_retcode
+using SciMLBase: FullSpecialize, successful_retcode
 
 @independent_variables t
 @parameters σ ρ β
@@ -29,7 +29,11 @@ p = [σ => 28.0,
     β => 8 / 3]
 
 tspan = (0.0, 100.0)
-prob = ODEProblem(sys, u0, tspan, p, jac = true)
+reltol = 1.0e-6
+# The initial state is fully specified and independent of the sampled parameters.
+prob = ODEProblem{true, FullSpecialize}(
+    sys, u0, tspan, p; jac = true, build_initializeprob = false, reltol, abstol = reltol / 1000
+)
 sol = solve(prob)
 @assert successful_retcode(sol) # hide
 @assert all(isfinite, Array(sol)) # hide
@@ -50,12 +54,29 @@ Thus for example, let's calculate the sensitivity of `y(100)` over the parameter
 
 ```@example sensitivity
 pbounds = [ρ => [0.0, 20.0], β => [0.0, 100.0]]
-sensres = EasyModelAnalysis.get_sensitivity(prob, 100.0, y, pbounds; samples = 256)
+sensres = EasyModelAnalysis.get_sensitivity(prob, 100.0, y, pbounds; samples = 8192)
 @assert all(isfinite, values(sensres)) # hide
+using Test # hide
+@testset "Sobol indices for y(100)" begin # hide
+    @test sensres[:ρ_first_order] > sensres[:β_first_order] # hide
+    @test sensres[:ρ_total_order] > sensres[:β_total_order] # hide
+    # Reference from independent RK4 integration and Gauss–Legendre quadrature. # hide
+    reference = ( # hide
+        ρ_first_order = 0.088, # hide
+        β_first_order = 0.04, # hide
+        ρ_β_second_order = 0.872, # hide
+        ρ_total_order = 0.96, # hide
+        β_total_order = 0.912, # hide
+    ) # hide
+    for (index, expected) in pairs(reference) # hide
+        @test isapprox(sensres[index], expected; atol = 0.02) # hide
+    end # hide
+end # hide
 sensres # hide
 ```
 
-The example uses 256 Sobol samples. For quantitative conclusions, increase the sample count and check that the indices stabilize.
+The example uses 8,192 deterministic Sobol samples and tight solver tolerances for the trajectories.
+For quantitative conclusions, increase the sample count and check that the indices stabilize.
 
 The output shows values of `first_order`, `second_order` and `total_order` sensitivities. These are quantities that define the
 nonlinear effect of the variables on the output. The first order values can be thought of as the independent interaction effects,
