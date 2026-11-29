@@ -52,3 +52,30 @@ sensres_max = get_sensitivity_of_maximum(prob, 100.0, y, pbounds, samples = 50)
     )
     @test length(sensres2) == 5
 end
+
+@testset "sensitivity trajectories isolate callback state" begin
+    @parameters a = 1.0 b = 1.0
+    @variables x(t) = 0.0
+    @mtkbuild sys = ODESystem([D(x) ~ a + b], t)
+    applied = Ref(false)
+    function add_once!(integrator)
+        if !applied[]
+            integrator.u[1] += 1
+            applied[] = true
+        end
+        return nothing
+    end
+    cb = DiscreteCallback((u, t, integrator) -> t == 0.5, add_once!)
+    prob = ODEProblem(sys, [], (0.0, 1.0), []; callback = cb, tstops = [0.5])
+    pbounds = [a => [0.5, 1.5], b => [1.0, 2.0]]
+
+    for problem in (prob, remake(prob; callback = CallbackSet(cb)))
+        function observe(sol)
+            actual = sol(1.0; idxs = x)
+            @test actual ≈ sol.ps[a] + sol.ps[b] + 1
+            return actual
+        end
+        EasyModelAnalysis.get_sensitivity(problem, 1.0, observe, pbounds; samples = 8)
+        @test !applied[]
+    end
+end
