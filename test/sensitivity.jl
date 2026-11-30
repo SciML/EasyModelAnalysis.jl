@@ -51,6 +51,7 @@ sensres_max = get_sensitivity_of_maximum(prob, 100.0, y, pbounds, samples = 50)
         cprob, 1.0, u, [a => [0.5, 1.5], b => [0.5, 1.5]]; samples = 8
     )
     @test length(sensres2) == 5
+    @test all(isfinite, values(sensres2))
 end
 
 @testset "sensitivity trajectories isolate callback state" begin
@@ -78,4 +79,40 @@ end
         EasyModelAnalysis.get_sensitivity(problem, 1.0, observe, pbounds; samples = 8)
         @test !applied[]
     end
+end
+
+@testset "sensitivity trajectories isolate initialization state" begin
+    cache = Threads.Atomic{Float64}(-1.0)
+    initprob = NonlinearProblem((u, p) -> u, nothing, cache)
+    function cache_initial_value!(initprob, prob)
+        Threads.atomic_cas!(initprob.p, -1.0, prob.p[1] + prob.p[2])
+        return nothing
+    end
+    initialization = SciMLBase.OverrideInitData(
+        initprob, cache_initial_value!, prob -> [prob.p[]], nothing
+    )
+    f = ODEFunction(
+        (u, p, t) -> [cache[]];
+        sys = SciMLBase.SymbolCache([:x], [:a, :b], :t),
+        initialization_data = initialization
+    )
+    prob = ODEProblem(f, [0.0], (0.0, 1.0), [1.0, 1.0])
+    actual = Float64[]
+    expected = Float64[]
+    function observe(sol)
+        value = only(sol(1.0))
+        push!(actual, value)
+        # The initializer sets x(0) = a + b and the RHS reads that same cache.
+        push!(expected, 2 * (sol.ps[:a] + sol.ps[:b]))
+        return value
+    end
+    pbounds = [:a => [0.5, 1.5], :b => [1.0, 2.0]]
+    indices = get_sensitivity(prob, 1.0, observe, pbounds; samples = 8)
+
+    @test length(actual) > 1
+    @test all(isapprox.(actual, expected))
+    @test length(indices) == 5
+    @test all(isfinite, values(indices))
+    @test cache[] == -1.0
+    @test prob.u0 == [0.0]
 end
