@@ -116,3 +116,31 @@ end
     @test cache[] == -1.0
     @test prob.u0 == [0.0]
 end
+
+@testset "sensitivity preserves custom ModelingToolkit initializer state" begin
+    @parameters a = 1.0 b = 1.0
+    @variables x(t) = 0.0
+    @mtkbuild sys = ODESystem([D(x) ~ a + b], t)
+    ode = ODEProblem(sys, [], (0.0, 1.0), [])
+
+    cache = Threads.Atomic{Float64}(-1.0)
+    initprob = NonlinearProblem((u, p) -> u, nothing, cache)
+    function cache_initial_value!(initprob, prob)
+        data = prob.f.initialization_data
+        Threads.atomic_cas!(data.metadata, -1.0, prob.ps[a] + prob.ps[b])
+        return nothing
+    end
+    initialization = SciMLBase.OverrideInitData(
+        initprob, cache_initial_value!, prob -> [prob.p[]], nothing; metadata = cache
+    )
+    f = ODEFunction((u, p, t) -> [cache[]]; sys = ode.f.sys, initialization_data = initialization)
+    prob = ODEProblem(f, [0.0], (0.0, 1.0), ode.p)
+    function observe(sol)
+        actual = sol(1.0; idxs = x)
+        @test actual ≈ 2 * (sol.ps[a] + sol.ps[b])
+        return actual
+    end
+    indices = get_sensitivity(prob, 1.0, observe, [a => [0.5, 1.5], b => [1.0, 2.0]]; samples = 8)
+    @test all(isfinite, values(indices))
+    @test cache[] == -1.0
+end
