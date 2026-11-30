@@ -107,7 +107,7 @@ end
         return value
     end
     pbounds = [:a => [0.5, 1.5], :b => [1.0, 2.0]]
-    indices = get_sensitivity(prob, 1.0, observe, pbounds; samples = 8)
+    indices = EasyModelAnalysis.get_sensitivity(prob, 1.0, observe, pbounds; samples = 8)
 
     @test length(actual) > 1
     @test all(isapprox.(actual, expected))
@@ -140,7 +140,9 @@ end
         @test actual ≈ 2 * (sol.ps[a] + sol.ps[b])
         return actual
     end
-    indices = get_sensitivity(prob, 1.0, observe, [a => [0.5, 1.5], b => [1.0, 2.0]]; samples = 8)
+    indices = EasyModelAnalysis.get_sensitivity(
+        prob, 1.0, observe, [a => [0.5, 1.5], b => [1.0, 2.0]]; samples = 8
+    )
     @test all(isfinite, values(indices))
     @test cache[] == -1.0
 end
