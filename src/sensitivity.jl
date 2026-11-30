@@ -12,12 +12,51 @@ function _copy_sensitivity_problem(prob)
     return trajectory
 end
 
+_sensitivity_copy_factory(prob) = _copy_sensitivity_problem
+
+function _with_sensitivity_init_metadata(data, metadata)
+    return SciMLBase.OverrideInitData(
+        data.initializeprob, data.update_initializeprob!, data.initializeprobmap,
+        data.initializeprobpmap; metadata, is_update_oop = data.is_update_oop
+    )
+end
+
+function _sensitivity_copy_factory(prob::SciMLBase.ODEProblem)
+    f = prob.f
+    hasproperty(f, :sys) && f.sys isa ModelingToolkit.System || return _copy_sensitivity_problem
+    hasproperty(f, :initialization_data) || return _copy_sensitivity_problem
+    sys = f.sys
+    data = f.initialization_data
+    data isa SciMLBase.OverrideInitData || return _copy_sensitivity_problem
+    metadata = data.metadata
+    metadata_type = typeof(metadata)
+    if nameof(metadata_type) !== :InitializationMetadata ||
+            parentmodule(metadata_type) !== parentmodule(typeof(sys))
+        return _copy_sensitivity_problem
+    end
+
+    # Keep the compiler's symbolic rebuild definition together with its system.
+    # Copy the runtime payload as one graph so closures and the initializer retain
+    # their aliases within each trajectory.
+    payload = (;
+        f = remake(f; sys = nothing, initialization_data = _with_sensitivity_init_metadata(data, nothing)),
+        prob.u0, prob.tspan, prob.p, prob.problem_type, prob.kwargs,
+    )
+    return function (_)
+        local_f, u0, tspan, p, problem_type, kwargs = deepcopy(payload)
+        initialization_data = _with_sensitivity_init_metadata(local_f.initialization_data, metadata)
+        local_f = remake(local_f; sys, initialization_data)
+        return SciMLBase.ODEProblem(local_f, u0, tspan, p, problem_type; kwargs...)
+    end
+end
+
 function _get_sensitivity(prob, t, x, pbounds; samples)
     boundvals = getfield.(pbounds, :second)
     boundkeys = getfield.(pbounds, :first)
+    copy_problem = _sensitivity_copy_factory(prob)
     f = function (p)
         function prob_func(prob, i::Integer, repeat)
-            return remake(_copy_sensitivity_problem(prob); p = Pair.(boundkeys, p[:, i]))
+            return remake(copy_problem(prob); p = Pair.(boundkeys, p[:, i]))
         end
         prob_func(prob, ctx) = prob_func(prob, ctx.sim_id, ctx.repeat)
         ensemble_prob = EnsembleProblem(
