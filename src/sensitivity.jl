@@ -1,11 +1,23 @@
+function _copy_sensitivity_problem(prob)
+    trajectory = deepcopy(prob)
+    if hasproperty(prob, :f) && hasproperty(prob.f, :sys)
+        sys = prob.f.sys
+        if sys isa ModelingToolkit.System
+            # Restore the original symbolic system on the isolated problem.
+            # Initialize it only after the sampled parameters are applied.
+            f = remake(trajectory.f; sys)
+            return remake(trajectory; f, lazy_initialization = true)
+        end
+    end
+    return trajectory
+end
+
 function _get_sensitivity(prob, t, x, pbounds; samples)
     boundvals = getfield.(pbounds, :second)
     boundkeys = getfield.(pbounds, :first)
     f = function (p)
-        # Remake the original problem to keep ModelingToolkit initialization working,
-        # then copy the result to isolate mutable callback and function state.
         function prob_func(prob, i::Integer, repeat)
-            return deepcopy(remake(prob; p = Pair.(boundkeys, p[:, i])))
+            return remake(_copy_sensitivity_problem(prob); p = Pair.(boundkeys, p[:, i]))
         end
         prob_func(prob, ctx) = prob_func(prob, ctx.sim_id, ctx.repeat)
         ensemble_prob = EnsembleProblem(
