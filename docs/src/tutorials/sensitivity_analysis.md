@@ -5,6 +5,7 @@ modified second order ODE Lorenz equation model from before:
 
 ```@example sensitivity
 using DifferentialEquations, Distributions, EasyModelAnalysis, ModelingToolkit, Plots
+using SciMLBase: successful_retcode
 
 @independent_variables t
 @parameters σ ρ β
@@ -30,6 +31,9 @@ p = [σ => 28.0,
 tspan = (0.0, 100.0)
 prob = ODEProblem(sys, u0, tspan, p, jac = true)
 sol = solve(prob)
+@assert successful_retcode(sol) # hide
+@assert all(isfinite, Array(sol)) # hide
+sol # hide
 ```
 
 On this model, we wish to perform sensitivity analyses. Global sensitivity analysis requires the specification of two things:
@@ -37,57 +41,71 @@ On this model, we wish to perform sensitivity analyses. Global sensitivity analy
  1. Global sensitivity of what? What is the value to be measured from the model that you want to assess the sensitivity of?
  2. Over what space of parameter values? This is a box of potential values for the parameters of the model.
 
-The function `get_sensitivity(prob, t, obs, bounds)` first takes `(t,obs)`, where `t` is the time point to take measurements from
-the model and `y` is the desired observable to measure. `bounds` is specified as an array of pairs, which maps parameter symbols
-to arrays specifying the lower and upper bounds of its parameter range.
+In `get_sensitivity(prob, t, obs, bounds)`, `t` is the observation time and `obs` is the observable.
+The bounds map each parameter symbol to its lower and upper limits. Sobol analysis here treats the parameters as
+independent and uniformly distributed over those intervals.
 
-Thus for example, let's calculate the sensitivity of `y(100)` over the parameters `(ρ, β)` where
-``\rho \in [0,20]`` and ``\beta \in [0,100]``:
+Consider the sensitivity of `y(100)` over ``\rho \in [0,20]`` and ``\beta \in [0,100]``.
+For this explicit ODE, each trajectory starts from the same specified initial state. Build the sensitivity
+problem from the generated ODE function and reuse that state as the parameters vary.
 
 ```@example sensitivity
+sensitivity_prob = ODEProblem(
+    ODEFunction(sys; jac = true), prob.u0, tspan, prob.p;
+    reltol = 1.0e-8, abstol = 1.0e-10,
+)
 pbounds = [ρ => [0.0, 20.0], β => [0.0, 100.0]]
-sensres = EasyModelAnalysis.get_sensitivity(prob, 100.0, y, pbounds; samples = 2000)
+sensres = EasyModelAnalysis.get_sensitivity(sensitivity_prob, 100.0, y, pbounds; samples = 8_192)
+@assert all(isfinite, values(sensres)) # hide
+reference_indices = ( # hide
+    ρ_first_order = 0.088, # hide
+    β_first_order = 0.040, # hide
+    ρ_β_second_order = 0.872, # hide
+    ρ_total_order = 0.960, # hide
+    β_total_order = 0.912, # hide
+) # hide
+@assert sensres[:ρ_first_order] > sensres[:β_first_order] # hide
+@assert sensres[:ρ_total_order] > sensres[:β_total_order] # hide
+@assert all(isapprox(sensres[key], value; atol = 0.025, rtol = 0) for (key, value) in pairs(reference_indices)) # hide
+sensres # hide
 ```
 
-The output shows values of `first_order`, `second_order` and `total_order` sensitivities. These are quantities that define the
-nonlinear effect of the variables on the output. The first order values can be thought of as the independent interaction effects,
-similar to the values of a linear regression for ``R^2``, i.e. it's the variance explained by independent effects of a given
-parameter. The first indices are the scaled variance terms, for example:
+The example uses 8,192 Sobol samples. For these bounds and `y(100)`, the first- and total-order indices both rank
+`ρ` above `β`. All five estimates are checked to within 0.025 of reference indices obtained by integrating the ODE
+with fourth-order Runge–Kutta at a time step of 0.002 and using 384 Gauss–Legendre nodes per parameter.
+For quantitative conclusions on a new model, check that the estimates stabilize as solver tolerances decrease
+and sample counts increase.
 
-```julia
-ρ_first_order = V[y(100) changing only ρ] / V[y(100)]
+Write ``Y = y(100)``. The first-order index for `ρ` is the fraction of output variance explained by its main effect.
+At each value of `ρ`, average the output over `β`, then take the variance of those conditional means.
+
+```math
+S_\rho = \frac{\operatorname{Var}(\operatorname{E}[Y \mid \rho])}{\operatorname{Var}(Y)}.
 ```
 
-where `V` denotes the variance. I.e., `ρ_first_order` is the percentage of variance explained by only changing `ρ`. Being normalized,
-if the model is linear then `ρ_first_order + β_first_order == 1`, and thus its total summation tells us the degree of nonlinearity.
-Our simulation here has the sum of first indices as `<0.2`, an indication of a high degree of nonlinear interaction between the measured
-output and the parameters.
+The second-order index for a pair measures its interaction. Take the normalized variance of the conditional mean
+given both parameters and subtract their two first-order contributions.
 
-The second order indices then say how much can be attributed to changes of combinations of variables. I.e.:
-
-```julia
-ρ_β_second_order = V[y(100) changing only ρ and β] / V[y(100)]
+```math
+S_{\rho,\beta} =
+\frac{\operatorname{Var}(\operatorname{E}[Y \mid \rho,\beta])}{\operatorname{Var}(Y)}
+- S_\rho - S_\beta.
 ```
 
-which thus gives the percentage of variance explained by the nonlinearities of ρ and β combined. These sensitivity functions only
-output up to the second indices, since there is a combinatorial explosion in the number of terms that need to be computed for models
-with more parameters. However, in this tutorial there are only two variables, and thus all variance should be explained by just these
-two parameters. This means that `ρ_first_order + β_first_order + ρ_β_second_order` should be approximately equal to 1, as all variance
-should be explained by the linearity or second order interactions between the two variables. Let's check this in action:
+Nonlinear main effects can be additive. For example, with independent `ρ` and `β` each uniform on `[0, 1]`,
+``Y = \rho^2 + \beta^2`` has two equal first-order indices of 0.5 and a pairwise interaction of zero.
+With two parameters, their main effects and pairwise interaction account for all the variance.
 
 ```@example sensitivity
 sensres[:ρ_first_order] + sensres[:β_first_order] + sensres[:ρ_β_second_order]
 ```
 
-This is not exactly equal to 1 due to the numerical error in the integral approximations, but you can see theory in action!
-(Also, this is a good test for correctness of the implementation).
+The exact indices sum to one. Estimates from a finite sample can differ from this sum.
 
-Now, if you had more than two variables, is there a good way to get a sense of the “sensitivity due to ρ”? Using the first indices
-is a bad approximation to this value, since it's only the measurement of the independent or linear sensitivity of the output due
-to ρ. Instead, what one would want to do, is to get the sum of the first order index `ρ_first_order`, plus all second order effects
-which include `ρ`, plus all third order effects that include `ρ`, plus … all the way to the `N`th order for `N` variables.
-Surprisingly, this summation can be computed without requiring the computation of all the higher order indices. This is known
-as the “total order index” of a variable. In a two parameter model, we can see this in action:
+The total-order index of a parameter includes its main effect and every interaction involving that parameter.
+It can be estimated directly even for models with many parameters. With two parameters, each exact total-order
+index equals its first-order index plus the pairwise interaction. The two estimates in each comparison can differ
+because they use separate estimators.
 
 ```@example sensitivity
 sensres[:ρ_first_order] + sensres[:ρ_β_second_order], sensres[:ρ_total_order]
@@ -97,21 +115,10 @@ sensres[:ρ_first_order] + sensres[:ρ_β_second_order], sensres[:ρ_total_order
 sensres[:β_first_order] + sensres[:ρ_β_second_order], sensres[:β_total_order]
 ```
 
-Thus, the total indices are a good measurement of the relative size of the total effect of each parameter on the solution of the
-model.
-
-In summary:
-
-  - First order indices showcase the amount of linearity and the direct linear attributions to each variable
-  - The second order indices show the linear correlations in the outputs
-  - The total indices measure the total effect a given variable has on the variance of the output
-
-and notably, all values are normalized relative quantities.
-
-Thus we can finally use the `create_sensitivity_plot` function to visualize the field of sensitivity results:
+Pass the computed indices to `create_sensitivity_plot` to compare the first-, second-, and total-order estimates.
 
 ```@example sensitivity
-EasyModelAnalysis.create_sensitivity_plot(prob, 100.0, y, pbounds; samples = 2000)
+sensitivity_plot = EasyModelAnalysis.create_sensitivity_plot(sensres, pbounds)
+@assert length(sensitivity_plot) == 3 # hide
+sensitivity_plot # hide
 ```
-
-which shows the relative sizes of the values in plots for the first, second, and total index values.
