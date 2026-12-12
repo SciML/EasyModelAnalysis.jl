@@ -1,292 +1,282 @@
 # Scenario 3: Limiting Deaths
 
-Load packages:
+How do a latent period and a hospital stay change a six-week forecast?
+We use illustrative rates and a population of 100,000, measured in
+units of 10,000. These are synthetic projections, not fits to surveillance data.
 
 ```@example scenario3
-using DifferentialEquations, Distributions, EasyModelAnalysis, ModelingToolkit, Plots
-using AlgebraicPetri
-using UnPack
+using EasyModelAnalysis, ModelingToolkit, Random
+using SciMLBase: successful_retcode
+Random.seed!(42)
+@independent_variables t
+Dₜ = Differential(t)
+@variables S(t) E(t) I(t) R(t) H(t) D(t) cases(t) accumulation_I(t)
+@parameters expo conv rec hosp death renew
+exposure = expo * S * I
 ```
 
-## Generate the Model and Dataset
+## Four compartment models
+
+Write each transition as a flow between compartments. In SEIRHD, exposed
+people become infectious at rate `conv`. Hospital admission removes people
+from circulation, and deaths occur only in hospital. We track both new cases
+(entries into `I`) and infectious person-days (the integral of `I`).
+Neither counter contributes to population size.
 
 ```@example scenario3
-function formSEIRHD()
-    SEIRHD = LabelledPetriNet([:S, :E, :I, :R, :H, :D],
-        :expo => ((:S, :I) => (:E, :I)),
-        :conv => (:E => :I),
-        :rec => (:I => :R),
-        :hosp => (:I => :H),
-        :death => (:H => :D))
-    return SEIRHD
-end
-
-seirhd = formSEIRHD()
-sys1 = ODESystem(seirhd)
+latent = [
+    (Dₜ(E) ~ exposure - conv * E),
+    (Dₜ(cases) ~ conv * E),
+    (Dₜ(accumulation_I) ~ I)
+]
+hospital = [
+    (Dₜ(H) ~ hosp * I - death * H),
+    (Dₜ(D) ~ death * H)
+]
+baseline = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ conv * E - (rec + hosp) * I),
+    (Dₜ(R) ~ rec * I)
+]
+@mtkcompile seirhd = System([baseline; latent; hospital], t)
 ```
+
+In SEIRD, deaths occur directly from the infectious compartment.
 
 ```@example scenario3
-function formSEIRD()
-    SEIRD = LabelledPetriNet([:S, :E, :I, :R, :D],
-        :expo => ((:S, :I) => (:E, :I)),
-        :conv => (:E => :I),
-        :rec => (:I => :R),
-        :death => (:I => :D))
-    return SEIRD
-end
-
-seird = formSEIRD()
-sys2 = ODESystem(seird)
+direct = [
+    (Dₜ(I) ~ conv * E - (rec + death) * I),
+    (Dₜ(D) ~ death * I)
+]
+@mtkcompile seird = System([latent; direct; (Dₜ(S) ~ -exposure); (Dₜ(R) ~ rec * I)], t)
 ```
+
+In SIRHD, exposure leads immediately to infection.
 
 ```@example scenario3
-function formSIRHD()
-    SIRHD = LabelledPetriNet([:S, :I, :R, :H, :D],
-        :expo => ((:S, :I) => (:I, :I)),
-        :rec => (:I => :R),
-        :hosp => (:I => :H),
-        :death => (:H => :D))
-    return SIRHD
-end
-
-sirhd = formSIRHD()
-sys3 = ODESystem(sirhd)
+immediate = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ exposure - (rec + hosp) * I),
+    (Dₜ(R) ~ rec * I),
+    (Dₜ(cases) ~ exposure),
+    (Dₜ(accumulation_I) ~ I)
+]
+@mtkcompile sirhd = System([immediate; hospital], t)
 ```
+
+A fourth model returns recovered people to the susceptible pool.
 
 ```@example scenario3
-function form_seird_renew()
-    seird_renew = LabelledPetriNet([:S, :E, :I, :R, :D],
-        :expo => ((:S, :I) => (:E, :I)),
-        :conv => (:E => :I),
-        :rec => (:I => :R),
-        :death => (:I => :D),
-        :renew => (:R => :S))
-    return seird_renew
-end
-
-seird_renew = form_seird_renew()
-sys4 = ODESystem(seird_renew)
+waning = [
+    (Dₜ(S) ~ renew * R - exposure),
+    (Dₜ(R) ~ rec * I - renew * R)
+]
+@mtkcompile seird_renew = System([latent; direct; waning], t)
 ```
 
-```julia
-using ASKEM # Hack, remove when merged
-max_e_h = mca(seird, sirhd)
-AlgebraicPetri.Graph(max_e_h[1])
-```
+Compare the state sets of the compiled systems. The two counters appear in
+every model, so exclude them from the compartment comparison.
 
-```julia
-max_3way = mca(max_e_h[1], seirhd)
-AlgebraicPetri.Graph(max_3way[1])
-```
-
-```julia
-max_seird_renew = mca(seird, seird_renew)
-AlgebraicPetri.Graph(max_seird_renew[1])
+```@example scenario3
+compartments(sys) = setdiff(Symbol.(unknowns(sys)), Symbol.([cases, accumulation_I]))
+common = intersect(compartments(seird), compartments(sirhd))
 ```
 
 ```@example scenario3
-t = ModelingToolkit.get_iv(sys1)
-@unpack S, E, I, R, H, D = sys1
-@unpack expo, conv, rec, hosp, death = sys1
+@assert length(common) == 4
+intersect(common, compartments(seirhd))
+```
+
+The two SEIRD variants have the same compartments but different flows.
+Only the second has the return rate `renew`.
+
+```@example scenario3
+@assert Set(compartments(seird)) == Set(compartments(seird_renew))
+added = setdiff(Symbol.(parameters(seird_renew)), Symbol.(parameters(seird)))
+@assert Symbol(renew) in added
+added
+```
+
+## Six-week forecast
+
+```@example scenario3
 NN = 10.0
-@parameters u_expo=0.2*NN u_conv=0.2*NN u_rec=0.8*NN u_hosp=0.2*NN u_death=0.1*NN N=NN
-sys = complete(add_accumulations(sys1, [I]))
-@unpack accumulation_I = sys
-```
-
-```@example scenario3
-u0init = [
-    S => 0.9 * NN,
-    E => 0.05 * NN,
-    I => 0.01 * NN,
-    R => 0.02 * NN,
-    H => 0.01 * NN,
-    D => 0.01 * NN
-]
-
-tend = 6 * 7
-ts = 0:tend
+ts = 0:42
+tspan = (0.0, 42.0)
 rates = [expo => 0.2, conv => 0.2, rec => 0.8, hosp => 0.2, death => 0.1]
-prob = ODEProblem(sys, u0init, (0.0, tend), rates)
-sol = solve(prob)
-plot(sol)
-```
-
-## Model Analysis
-
-### Question 1
-
-> Provide a forecast of cumulative Covid-19 cases and deaths over the 6-week period from May 1 – June 15, 2020 under no interventions, including 90% prediction intervals in your forecasts. Compare the accuracy of the forecasts with true data over the six-week timespan.
-
-```@example scenario3
-get_uncertainty_forecast(prob, [accumulation_I], ts, [conv => Uniform(0.0, 1.0)], 6 * 7)
+u0 = [S => 9.0, E => 0.5, I => 0.1, R => 0.2, H => 0.1, D => 0.1,
+    cases => 0.0, accumulation_I => 0.0]
+prob = ODEProblem(seirhd, [u0; rates], tspan)
 ```
 
 ```@example scenario3
-plot_uncertainty_forecast(prob, [accumulation_I], ts, [conv => Uniform(0.0, 1.0)], 6 * 7)
-```
-
-```@example scenario3
-get_uncertainty_forecast_quantiles(prob, [accumulation_I], ts,
-    [conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```@example scenario3
-plot_uncertainty_forecast_quantiles(prob, [accumulation_I], ts,
-    [conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-### Question 2
-
-> Based on the forecasts, do we need additional interventions to keep cumulative Covid deaths under 6000 total? Provide a probability that the cumulative number of Covid deaths will stay under 6000 for the next 6 weeks without any additional interventions.
-
-```@example scenario3
-_prob = remake(prob, tspan = (0.0, 6 * 7.0))
-prob_violating_threshold(_prob, [conv => Uniform(0.0, 1.0)], [accumulation_I > 0.4 * NN]) # TODO: explain 0.4*NN
-```
-
-### Question 3
-
-> We are interested in determining how effective it would be to institute a mandatory mask mandate for the duration of the next six weeks. What is the probability of staying below 6000 cumulative deaths if we institute an indefinite mask mandate starting May 1, 2020?
-
-```@example scenario3
-_prob = remake(_prob, p = [expo => 0.02])
-prob_violating_threshold(_prob, [conv => Uniform(0.0, 1.0)], [accumulation_I > 0.4 * NN])
-```
-
-### Question 4
-
-> We are interested in determining how detection rate can affect the accuracy and uncertainty in our forecasts. In particular, suppose we can improve the baseline detection rate by 20%, and the detection rate stays constant throughout the duration of the forecast. Assuming no additional interventions (ignoring Question 3), does that increase the amount of cumulative forecasted cases and deaths after six weeks? How does an increase in the detection rate affect the uncertainty in our estimates? Can you characterize the relationship between detection rate and our forecasts and their uncertainties, and comment on whether improving detection rates would provide decision-makers with better information (i.e., more accurate forecasts and/or narrower prediction intervals)?
-
-```@example scenario3
-# these new equations add I->D and H->R  to the model.
-# this says now, that all I are undetected and u_hosp is the detection rate.
-# this assumes there is always hospital capacity
-eqs2 = [Differential(t)(S) ~ -(u_expo / N) * I * S
-        Differential(t)(E) ~ (u_expo / N) * I * S - (u_conv / N) * E
-        Differential(t)(I) ~
-        (u_conv / N) * E - (u_hosp / N) * I - (u_rec / N) * I -
-        (u_death / N) * I
-        Differential(t)(R) ~ (u_rec / N) * I + (u_rec / N) * H
-        Differential(t)(H) ~ (u_hosp / N) * I - (u_death / N) * H - (u_rec / N) * H
-        Differential(t)(D) ~ (u_death / N) * H + (u_death / N) * I]
-@named seirhd_detect = ODESystem(eqs2, t)
-sys2 = add_accumulations(seirhd_detect, [I])
-u0init2 = [
-    S => 0.9 * NN,
-    E => 0.05 * NN,
-    I => 0.01 * NN,
-    R => 0.02 * NN,
-    H => 0.01 * NN,
-    D => 0.01 * NN
-]
-sys2_ = structural_simplify(sys2)
-@unpack accumulation_I = sys2_
-
-rates2 = [u_expo => 0.2 * NN, u_conv => 0.2 * NN, u_rec => 0.8 * NN,
-    u_hosp => 0.2 * NN, u_death => 0.1 * NN, N => NN]
-probd = ODEProblem(sys2_, u0init2, (0.0, tend), rates2)
-sold = solve(probd; saveat = ts)
-plot(sold)
-```
-
-```julia
-sols = []
-u_detects = 0:0.1:1
-for x in u_detects
-    probd = remake(probd, p = [u_hosp => x])
-    sold = solve(probd; saveat = sold.t)
-    push!(sols, sold)
+function checked_solve(problem, states)
+    sol = solve(problem; saveat = ts, abstol = 1e-9, reltol = 1e-8)
+    @assert successful_retcode(sol) && sol.t == ts
+    @assert all(isfinite, Array(sol))
+    total = sum(sol[x] for x in states)
+    @assert all(x -> isapprox(x, NN; atol = 1e-7), total)
+    return sol
 end
-
-# demonstrate that the total infected count is strictly decreasing with increasing detection rate
-is = map(x -> x[accumulation_I][end], sols)
-plot(is)
-@test issorted(is; rev = true)
-
-# deaths decrease with increasing detection rate
-ds = map(x -> x[D][end], sols)
-plot(ds)
-@test issorted(ds; rev = true)
+states = [S, E, I, R, H, D]
+sol = checked_solve(prob, states)
+plot(sol, idxs = states)
 ```
 
-```julia
-get_uncertainty_forecast(_prob, accumulation_I, 0:100,
-    [u_hosp => Uniform(0.0, 1.0), u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
+### How uncertain are cases and deaths?
 
-plot_uncertainty_forecast(probd, accumulation_I, 0:100,
-    [
-        u_hosp => Uniform(0.0, 1.0),
-        u_conv => Uniform(0.0, 1.0)
-    ],
-    6 * 7)
-```
-
-> Compute the accuracy of the forecast assuming no mask mandate (ignoring Question 3) in the same way as you did in Question 1 and determine if improving the detection rate improves forecast accuracy.
-
-### Question 5
-
-> Convert the MechBayes SEIRHD model to an SIRHD model by removing the E compartment. Compute the same six-week forecast that you had done in Question 1a and compare the accuracy of the six-week forecasts with the forecasts done in Question 1a.
-
-```julia
-prob2 = prob
-get_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-plot_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-get_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-plot_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-> Further modify the MechBayes SEIRHD model and do a model space exploration and model selection from the following models, based on comparing forecasts of cases and deaths to actual data: SEIRD, SEIRHD, and SIRHD models. Use data from April 1, 2020 – April 30, 2020 from the scenario location (Massachusetts) for fitting these models.  Then make out-of-sample forecasts from the same 6-week period from May 1 – June 15, 2020, and compare with actual data. Comment on the quality of the fit for each of these models.
-
-```julia
-prob3 = prob
-get_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-plot_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-get_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-```julia
-plot_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv => Uniform(0.0, 1.0)],
-    6 * 7)
-```
-
-> Do a 3-way structural model comparison between the SEIRD, SEIRHD, and SIRHD models.
+Vary the progression rate uniformly and draw 42 trajectories per call.
+The pointwise 5th and 95th percentiles illustrate a central 90% interval.
+With so few draws the endpoints are noisy, and each call draws a new sample.
 
 ```@example scenario3
-#
+outputs = [cases, D]
+uncertain = [conv => Uniform(0.0, 1.0)]
+samples = 42
+paths = get_uncertainty_forecast(prob, outputs, ts, uncertain, samples)
+@assert length(paths) == samples && all(path -> all(isfinite, path), paths)
+first(paths)
 ```
 
-### https://github.com/SciML/EasyModelAnalysis.jl/issues/22
+```@example scenario3
+plot_uncertainty_forecast(prob, outputs, ts, uncertain, samples)
+```
 
-### Question 7
+```@example scenario3
+lo, hi = get_uncertainty_forecast_quantiles(prob, outputs, ts, uncertain, samples)
+@assert all(isfinite, lo) && all(isfinite, hi) && all(lo .<= hi)
+lo[end, :], hi[end, :]
+```
 
-> What is the latest date we can impose a mandatory mask mandate over the next six weeks to ensure, with 90% probability, that cumulative deaths do not exceed 6000? Can you characterize the following relationship: for every day that we delay implementing a mask mandate, we expect cumulative deaths (over the six-week timeframe) to go up by X?
+```@example scenario3
+plot_uncertainty_forecast_quantiles(prob, outputs, ts, uncertain, samples)
+```
+
+### Does reducing transmission lower the chance of crossing a death threshold?
+
+Use a cap of 6,000 cumulative deaths (0.6 model units), including the initial
+1,000 deaths. Compute the probability of exceeding it without intervention.
+
+```@example scenario3
+cap = 0.6
+risk = prob_violating_threshold(prob, uncertain, [D > cap])
+@assert 0 <= risk <= 1
+risk
+```
+
+Model a mask mandate as a tenfold reduction in exposure. The complement
+of the violation probability is the chance of staying within the cap.
+
+```@example scenario3
+masked = remake(prob; p = [expo => 0.02])
+masked_risk = prob_violating_threshold(masked, uncertain, [D > cap])
+@assert 0 <= masked_risk < risk
+1 - masked_risk
+```
+
+### What if detection changes?
+
+Now allow recovery and death in both infectious and hospitalized people.
+Detection moves an infectious person into hospital, where they no longer
+transmit. We assume unlimited hospital capacity.
+
+```@example scenario3
+detection = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ conv * E - (hosp + rec + death) * I),
+    (Dₜ(H) ~ hosp * I - (death + rec) * H),
+    (Dₜ(R) ~ rec * (I + H)),
+    (Dₜ(D) ~ death * (I + H))
+]
+@mtkcompile detected = System([latent; detection], t)
+probd = ODEProblem(detected, [u0; rates], tspan)
+sold = checked_solve(probd, states)
+plot(sold, idxs = [I, H, D])
+```
+
+Compare person-days and deaths across detection rates, including a 20%
+increase from 0.2 to 0.24 per day.
+
+```@example scenario3
+detection_rates = [0.0, 0.1, 0.2, 0.24, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+sols = [checked_solve(remake(probd; p = [hosp => x]), states) for x in detection_rates]
+person_days = [s[accumulation_I][end] for s in sols]
+deaths = [s[D][end] for s in sols]
+@assert issorted(person_days; rev = true)
+@assert issorted(deaths; rev = true)
+plot(detection_rates, [person_days deaths], label = ["Person-days" "Deaths"])
+```
+
+```@example scenario3
+joint = [hosp => Uniform(0.0, 1.0), conv => Uniform(0.0, 1.0)]
+detected_paths = get_uncertainty_forecast(probd, outputs, ts, joint, samples)
+@assert all(path -> all(isfinite, path), detected_paths)
+plot_uncertainty_forecast(probd, outputs, ts, joint, samples)
+```
+
+### How does removing a compartment affect forecasts?
+
+For SIRHD, move the initial exposed population into the infectious
+compartment. Since there is no latent period, we vary the exposure rate
+instead of the progression rate.
+
+```@example scenario3
+sirhd_op = [S => 9.0, I => 0.6, R => 0.2, H => 0.1, D => 0.1, cases => 0.0,
+    accumulation_I => 0.0, expo => 0.2, rec => 0.8, hosp => 0.2, death => 0.1]
+prob2 = ODEProblem(sirhd, sirhd_op, tspan)
+exposure_range = [expo => Uniform(0.1, 0.3)]
+paths2 = get_uncertainty_forecast(prob2, outputs, ts, exposure_range, samples)
+@assert all(path -> all(isfinite, path), paths2)
+first(paths2)
+```
+
+```@example scenario3
+plot_uncertainty_forecast(prob2, outputs, ts, exposure_range, samples)
+```
+
+```@example scenario3
+lo2, hi2 = get_uncertainty_forecast_quantiles(prob2, outputs, ts, exposure_range, samples)
+@assert all(isfinite, lo2) && all(isfinite, hi2) && all(lo2 .<= hi2)
+lo2[end, :], hi2[end, :]
+```
+
+```@example scenario3
+plot_uncertainty_forecast_quantiles(prob2, outputs, ts, exposure_range, samples)
+```
+
+For SEIRD, combine the hospitalized and infectious populations at day zero.
+We can again vary the progression rate.
+
+```@example scenario3
+seird_op = [S => 9.0, E => 0.5, I => 0.2, R => 0.2, D => 0.1, cases => 0.0,
+    accumulation_I => 0.0, expo => 0.2, conv => 0.2, rec => 0.8, death => 0.1]
+prob3 = ODEProblem(seird, seird_op, tspan)
+paths3 = get_uncertainty_forecast(prob3, outputs, ts, uncertain, samples)
+@assert all(path -> all(isfinite, path), paths3)
+first(paths3)
+```
+
+```@example scenario3
+plot_uncertainty_forecast(prob3, outputs, ts, uncertain, samples)
+```
+
+```@example scenario3
+lo3, hi3 = get_uncertainty_forecast_quantiles(prob3, outputs, ts, uncertain, samples)
+@assert all(isfinite, lo3) && all(isfinite, hi3) && all(lo3 .<= hi3)
+lo3[end, :], hi3[end, :]
+```
+
+```@example scenario3
+plot_uncertainty_forecast_quantiles(prob3, outputs, ts, uncertain, samples)
+```
+
+Compare the three nominal death curves. Their differences reflect both
+model structure and initial allocation. Ranking the models by predictive
+accuracy would require held-out observations.
+
+```@example scenario3
+sol2 = checked_solve(prob2, [S, I, R, H, D])
+sol3 = checked_solve(prob3, [S, E, I, R, D])
+plot(ts, [sol[D] sol2[D] sol3[D]], label = ["SEIRHD" "SIRHD" "SEIRD"],
+    xlabel = "Day", ylabel = "Cumulative deaths (units of 10,000)")
+```

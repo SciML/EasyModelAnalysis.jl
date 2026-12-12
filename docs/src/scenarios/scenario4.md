@@ -4,15 +4,13 @@ Load packages:
 
 ```@example scenario4
 using DifferentialEquations, EasyModelAnalysis, ModelingToolkit, Plots
-using AlgebraicPetri
-using UnPack
+using SciMLBase: successful_retcode
 using Dates
 ```
 
 ## Assumptions from the Scenario
 
 > University of Michigan (Ann Arbor campus)
-> QUESTION: TA1 reachback for total population?
 
 ```@example scenario4
 #=
@@ -34,6 +32,8 @@ N_ugrad = 32_282
 N_grad = 15_268 + 2_728
 N_staff = 3_136 + 1_044 + 2_268 + 868 + 403 + 1_105 + 15_795
 NN = N_ugrad + N_grad + N_staff
+@assert NN == 74_897
+NN
 ```
 
 > Assume the following numbers of true infections at the onset of the term by population type:
@@ -47,88 +47,114 @@ I_grad = 250
 I_staff = 100
 ```
 
-> Time/Setting: It is late 2021 and you are planning for the Spring 2022 term at the University of Michigan (Ann Arbor campus) beginning in early January 2022. For the purpose of this scenario, consider a four-month period that begins > January 1st and ends May 1st.
+> Time/Setting: It is late 2021 and you are planning for the Spring 2022 term at the University of Michigan (Ann Arbor campus) beginning in early January 2022. For the purpose of this scenario, consider a four-month period that begins January 1st and ends May 1st.
 
 ```@example scenario4
 tstart = Date(2022, 01, 01)
 tend = Date(2022, 05, 01)
 tdays = (tend - tstart).value
+@assert tdays == 120
+tdays
 ```
 
-## Generate the Model and Dataset
+## Generate the model
+
+Testing transfers infectious people (`I`) into isolation (`IS`). They leave
+isolation for recovery and do not transmit while isolated. We model the
+campus as one mixing population. Since states are head counts, the daily
+exposure rate per susceptible person is proportional to the *fraction*
+infectious. The integral of `I` counts infectious person-days.
 
 ```@example scenario4
-function formSEIISRD()
-    SEIRHD = LabelledPetriNet([:S, :E, :I, :IS, :R, :D],
-        :expo => ((:S, :I) => (:E, :I)),
-        :conv => (:E => :I),
-        :rec => (:I => :R),
-        :test => (:I => :IS),
-        :leave => (:IS => :R),
-        :death => (:I => :D))
-    return SEIRHD
-end
-sys1 = ODESystem(formSEIISRD())
-
-@unpack S, E, I, IS, R, D = sys1
-@unpack expo, conv, rec, test, leave, death = sys1
-
-sys = complete(add_accumulations(sys1, [I]))
-@unpack accumulation_I = sys
+@independent_variables t
+Dₜ = Differential(t)
+@variables S(t) E(t) I(t) IS(t) R(t) D(t) accumulation_I(t)
+@parameters expo conv rec test leave death
+exposure = expo * S * I / NN
+eqs = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(E) ~ exposure - conv * E),
+    (Dₜ(I) ~ conv * E - (rec + test + death) * I),
+    (Dₜ(IS) ~ test * I - leave * IS),
+    (Dₜ(R) ~ rec * I + leave * IS),
+    (Dₜ(D) ~ death * I),
+    (Dₜ(accumulation_I) ~ I)
+]
+@mtkcompile campus = System(eqs, t)
 ```
 
 ```@example scenario4
 I_total = I_ugrad + I_grad + I_staff
-u0init = [
-    S => NN - I_total,
-    E => 0,
-    I => I_total,
-    IS => 0,
-    R => 0,
-    D => 0
-]
-
+u0init = [S => NN - I_total, E => 0, I => I_total, IS => 0, R => 0, D => 0,
+    accumulation_I => 0]
 rates = [expo => 0.1, conv => 0.1, rec => 0.8, death => 0.1, test => 0.9, leave => 0.2]
-prob = ODEProblem(sys, u0init, (0.0, tdays), rates)
+prob = ODEProblem(campus, [u0init; rates], (0.0, Float64(tdays)))
 sol = solve(prob)
-plot(sol)
+@assert successful_retcode(sol) && sol.t[end] == tdays
+@assert all(isfinite, Array(sol))
+total = sol[S] + sol[E] + sol[I] + sol[IS] + sol[R] + sol[D]
+@assert all(x -> isapprox(x, NN; atol = 1e-6), total)
+plot(sol, idxs = [I, IS, D])
 ```
 
-## Model Analysis
+## How much testing is needed?
 
-### Question 1
+Minimize the constant daily testing rate subject to a capacity of 430
+isolation beds. The rate is a proxy for cost. This simplified example
+does not optimize separate arrival days or policies for each cohort.
 
-> Define a return-to-campus strategy that minimizes total testing while
-> maintaining infections below the initial isolation bed capacity of 430. The
-> testing scheme can include an arrival testing strategy in addition to unique
-> testing approaches within time periods of the simulation. Cohorts can have
-> unique testing strategies defined by test type and number per week.
+First check the lower bound. At zero testing nobody enters isolation,
+and the projected deaths also stay below 430 with these illustrative
+rates. A zero cost is therefore feasible for both problems. A policy
+that requires positive testing would need an additional public health
+target or different assumptions.
+
+The optimizer can stop at its time limit. Check the returned candidate
+against the full term and the requested bound, and report the termination
+status with the objective and peak. Reaching the time limit does not certify
+a global minimum.
 
 ```@example scenario4
-# Minimize test subject to IS <= 430
-p_opt, s2,
-ret = optimal_parameter_threshold(prob, IS, 430, test, [test], [0.0], [1.0],
-    maxtime = 10);
-plot(s2, idxs = [IS])
+untested = solve(remake(prob; p = [test => 0.0]))
+@assert successful_retcode(untested) && untested.t[end] == tdays
+@assert all(isfinite, Array(untested))
+@assert maximum(untested[IS]) == 0 && maximum(untested[D]) <= 430
+
+function testing_policy(state, weight)
+    policy, trajectory, status = optimal_parameter_threshold(
+        prob, state, 430, weight * test, [test], [0.0], [1.0]; maxtime = 10
+    )
+    @assert status in (:SUCCESS, :XTOL_REACHED, :FTOL_REACHED, :MAXTIME_REACHED)
+    @assert successful_retcode(trajectory) && trajectory.t[end] == tdays
+    @assert all(isfinite, Array(trajectory))
+    objective = weight * policy[test]
+    @assert isfinite(objective) && 0 <= policy[test] <= 1
+    peak = maximum(trajectory[state])
+    @assert peak <= 430
+    @show status objective peak
+    return trajectory
+end
+
+beds = testing_policy(IS, 1.0)
+plot(beds, idxs = [IS])
 ```
 
+For comparison, replace the bed constraint with a separate cap of 430
+cumulative deaths. These are different outcomes. In particular, a bed
+constraint alone gives no incentive to detect cases.
+
 ```@example scenario4
-p_opt, s2,
-ret = optimal_parameter_threshold(prob, D, 430, test, [test], [0.0], [1.0],
-    maxtime = 10);
-plot(s2, idxs = [I, IS, D])
+deaths = testing_policy(D, 1.0)
+plot(deaths, idxs = [I, IS, D])
 ```
 
-### Question 4
+## What if tests cost more?
 
-> Challenge question: assume that antigen tests are one fifth the cost of PCR
-> tests but also much less (~half) as sensitive. Incorporate the cost of the
-> testing program into your recommendations.
+At a fixed detection rate, multiplying the unit cost by five rescales the
+objective but leaves the feasible set unchanged. To compare tests with
+different sensitivities, the detection rate would also have to change.
 
 ```@example scenario4
-# Minimize test subject to IS <= 430
-p_opt, s2,
-ret = optimal_parameter_threshold(prob, IS, 430, 5 * test, [test], [0.0],
-    [1.0], maxtime = 10);
-plot(s2, idxs = [IS])
+higher_cost = testing_policy(IS, 5.0)
+plot(higher_cost, idxs = [IS])
 ```
