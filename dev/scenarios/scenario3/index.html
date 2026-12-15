@@ -1,205 +1,176 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Scenario 3: Limiting Deaths · EasyModelAnalysis.jl</title><meta name="title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta property="og:title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta property="twitter:title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta name="description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="twitter:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><meta property="twitter:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><link rel="canonical" href="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.050/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="EasyModelAnalysis.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">EasyModelAnalysis.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">EasyModelAnalysis.jl: Quick and Easy Queries to Simulation Results</a></li><li><a class="tocitem" href="../../getting_started/">Getting Started with EasyModelAnalysis</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../../tutorials/sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../../tutorials/datafitting/">Calibrating Models to Data</a></li><li><a class="tocitem" href="../../tutorials/threshold_interventions/">Designing Threshold Interventions</a></li><li><a class="tocitem" href="../../tutorials/probabilistic_thresholds/">Analysis of Threshold Crossing Probabilities Under Uncertainty</a></li><li><a class="tocitem" href="../../tutorials/ensemble_modeling/">Ensemble Modeling</a></li></ul></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../../examples/petri/">AlgebraicPetri Integration</a></li><li><a class="tocitem" href="../../examples/ASIR/">Analysis of The Asymptomatic SIR Model</a></li><li><a class="tocitem" href="../../examples/SEIRHD/">Analysis of Interventions On The SEIRHD Epidemic Model</a></li><li><a class="tocitem" href="../../examples/Carcione2020/">Sensitivity Analysis of the Carcione2020 Epidemic Model</a></li></ul></li><li><span class="tocitem">Scenarios</span><ul><li><a class="tocitem" href="../scenario1/">Scenario 1: Vaccination</a></li><li><a class="tocitem" href="../scenario2/">Scenario 2: Limiting Hospitalizations</a></li><li class="is-active"><a class="tocitem" href>Scenario 3: Limiting Deaths</a><ul class="internal"><li><a class="tocitem" href="#Generate-the-Model-and-Dataset"><span>Generate the Model and Dataset</span></a></li><li><a class="tocitem" href="#Model-Analysis"><span>Model Analysis</span></a></li></ul></li><li><a class="tocitem" href="../scenario4/">Scenario 4: Testing and Return to Campus</a></li><li><a class="tocitem" href="../scenario5/">Scenario 5: Bucky model</a></li></ul></li><li><span class="tocitem">API</span><ul><li><a class="tocitem" href="../../api/basic_queries/">Basic Queries</a></li><li><a class="tocitem" href="../../api/data_fitting_calibration/">Data Fitting and Model Calibration</a></li><li><a class="tocitem" href="../../api/sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../../api/threshold_interventions/">Threshold Interventions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Scenarios</a></li><li class="is-active"><a href>Scenario 3: Limiting Deaths</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Scenario 3: Limiting Deaths</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl/blob/main/docs/src/scenarios/scenario3.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Scenario-3:-Limiting-Deaths"><a class="docs-heading-anchor" href="#Scenario-3:-Limiting-Deaths">Scenario 3: Limiting Deaths</a><a id="Scenario-3:-Limiting-Deaths-1"></a><a class="docs-heading-anchor-permalink" href="#Scenario-3:-Limiting-Deaths" title="Permalink"></a></h1><p>Load packages:</p><pre><code class="language-julia hljs">using EasyModelAnalysis
-using AlgebraicPetri
-using UnPack</code></pre><h2 id="Generate-the-Model-and-Dataset"><a class="docs-heading-anchor" href="#Generate-the-Model-and-Dataset">Generate the Model and Dataset</a><a id="Generate-the-Model-and-Dataset-1"></a><a class="docs-heading-anchor-permalink" href="#Generate-the-Model-and-Dataset" title="Permalink"></a></h2><pre><code class="language-julia hljs">function formSEIRHD()
-    SEIRHD = LabelledPetriNet([:S, :E, :I, :R, :H, :D],
-        :expo =&gt; ((:S, :I) =&gt; (:E, :I)),
-        :conv =&gt; (:E =&gt; :I),
-        :rec =&gt; (:I =&gt; :R),
-        :hosp =&gt; (:I =&gt; :H),
-        :death =&gt; (:H =&gt; :D))
-    return SEIRHD
-end
-
-seirhd = formSEIRHD()
-sys1 = ODESystem(seirhd)</code></pre><p class="math-container">\[ \begin{align}
-\frac{\mathrm{d} S\left( t \right)}{\mathrm{d}t} =&amp;  - expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} E\left( t \right)}{\mathrm{d}t} =&amp;  - conv E\left( t \right) + expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} I\left( t \right)}{\mathrm{d}t} =&amp; conv E\left( t \right) - hosp I\left( t \right) - rec I\left( t \right) \\
-\frac{\mathrm{d} R\left( t \right)}{\mathrm{d}t} =&amp; rec I\left( t \right) \\
-\frac{\mathrm{d} H\left( t \right)}{\mathrm{d}t} =&amp;  - death H\left( t \right) + hosp I\left( t \right) \\
-\frac{\mathrm{d} D\left( t \right)}{\mathrm{d}t} =&amp; death H\left( t \right)
-\end{align}
- \]</p><pre><code class="language-julia hljs">function formSEIRD()
-    SEIRD = LabelledPetriNet([:S, :E, :I, :R, :D],
-        :expo =&gt; ((:S, :I) =&gt; (:E, :I)),
-        :conv =&gt; (:E =&gt; :I),
-        :rec =&gt; (:I =&gt; :R),
-        :death =&gt; (:I =&gt; :D))
-    return SEIRD
-end
-
-seird = formSEIRD()
-sys2 = ODESystem(seird)</code></pre><p class="math-container">\[ \begin{align}
-\frac{\mathrm{d} S\left( t \right)}{\mathrm{d}t} =&amp;  - expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} E\left( t \right)}{\mathrm{d}t} =&amp;  - conv E\left( t \right) + expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} I\left( t \right)}{\mathrm{d}t} =&amp; conv E\left( t \right) - death I\left( t \right) - rec I\left( t \right) \\
-\frac{\mathrm{d} R\left( t \right)}{\mathrm{d}t} =&amp; rec I\left( t \right) \\
-\frac{\mathrm{d} D\left( t \right)}{\mathrm{d}t} =&amp; death I\left( t \right)
-\end{align}
- \]</p><pre><code class="language-julia hljs">function formSIRHD()
-    SIRHD = LabelledPetriNet([:S, :I, :R, :H, :D],
-        :expo =&gt; ((:S, :I) =&gt; (:I, :I)),
-        :rec =&gt; (:I =&gt; :R),
-        :hosp =&gt; (:I =&gt; :H),
-        :death =&gt; (:H =&gt; :D))
-    return SIRHD
-end
-
-sirhd = formSIRHD()
-sys3 = ODESystem(sirhd)</code></pre><p class="math-container">\[ \begin{align}
-\frac{\mathrm{d} S\left( t \right)}{\mathrm{d}t} =&amp;  - expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} I\left( t \right)}{\mathrm{d}t} =&amp;  - hosp I\left( t \right) - rec I\left( t \right) + expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} R\left( t \right)}{\mathrm{d}t} =&amp; rec I\left( t \right) \\
-\frac{\mathrm{d} H\left( t \right)}{\mathrm{d}t} =&amp;  - death H\left( t \right) + hosp I\left( t \right) \\
-\frac{\mathrm{d} D\left( t \right)}{\mathrm{d}t} =&amp; death H\left( t \right)
-\end{align}
- \]</p><pre><code class="language-julia hljs">function form_seird_renew()
-    seird_renew = LabelledPetriNet([:S, :E, :I, :R, :D],
-        :expo =&gt; ((:S, :I) =&gt; (:E, :I)),
-        :conv =&gt; (:E =&gt; :I),
-        :rec =&gt; (:I =&gt; :R),
-        :death =&gt; (:I =&gt; :D),
-        :renew =&gt; (:R =&gt; :S))
-    return seird_renew
-end
-
-seird_renew = form_seird_renew()
-sys4 = ODESystem(seird_renew)</code></pre><p class="math-container">\[ \begin{align}
-\frac{\mathrm{d} S\left( t \right)}{\mathrm{d}t} =&amp; renew R\left( t \right) - expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} E\left( t \right)}{\mathrm{d}t} =&amp;  - conv E\left( t \right) + expo S\left( t \right) I\left( t \right) \\
-\frac{\mathrm{d} I\left( t \right)}{\mathrm{d}t} =&amp; conv E\left( t \right) - death I\left( t \right) - rec I\left( t \right) \\
-\frac{\mathrm{d} R\left( t \right)}{\mathrm{d}t} =&amp; rec I\left( t \right) - renew R\left( t \right) \\
-\frac{\mathrm{d} D\left( t \right)}{\mathrm{d}t} =&amp; death I\left( t \right)
-\end{align}
- \]</p><pre><code class="language-julia hljs">using ASKEM # Hack, remove when merged
-max_e_h = mca(seird, sirhd)
-AlgebraicPetri.Graph(max_e_h[1])</code></pre><pre><code class="language-julia hljs">max_3way = mca(max_e_h[1], seirhd)
-AlgebraicPetri.Graph(max_3way[1])</code></pre><pre><code class="language-julia hljs">max_seird_renew = mca(seird, seird_renew)
-AlgebraicPetri.Graph(max_seird_renew[1])</code></pre><pre><code class="language-julia hljs">t = ModelingToolkit.get_iv(sys1)
-@unpack S, E, I, R, H, D = sys1
-@unpack expo, conv, rec, hosp, death = sys1
-NN = 10.0
-@parameters u_expo=0.2 * NN u_conv=0.2 * NN u_rec=0.8 * NN u_hosp=0.2 * NN u_death=0.1 * NN N=NN
-translate_params = [expo =&gt; u_expo / N,
-    conv =&gt; u_conv / N,
-    rec =&gt; u_rec / N,
-    hosp =&gt; u_hosp / N,
-    death =&gt; u_death / N]
-subed_sys = substitute(sys1, translate_params)
-sys = add_accumulations(subed_sys, [I])
-@unpack accumulation_I = sys</code></pre><p class="math-container">\[ \begin{align}
-\frac{\mathrm{d} S\left( t \right)}{\mathrm{d}t} =&amp; \frac{ - u_{expo} S\left( t \right) I\left( t \right)}{N} \\
-\frac{\mathrm{d} E\left( t \right)}{\mathrm{d}t} =&amp; \frac{u_{expo} S\left( t \right) I\left( t \right)}{N} + \frac{ - u_{conv} E\left( t \right)}{N} \\
-\frac{\mathrm{d} I\left( t \right)}{\mathrm{d}t} =&amp; \frac{u_{conv} E\left( t \right)}{N} + \frac{ - u_{rec} I\left( t \right)}{N} + \frac{ - u_{hosp} I\left( t \right)}{N} \\
-\frac{\mathrm{d} R\left( t \right)}{\mathrm{d}t} =&amp; \frac{u_{rec} I\left( t \right)}{N} \\
-\frac{\mathrm{d} H\left( t \right)}{\mathrm{d}t} =&amp; \frac{ - u_{death} H\left( t \right)}{N} + \frac{u_{hosp} I\left( t \right)}{N} \\
-\frac{\mathrm{d} D\left( t \right)}{\mathrm{d}t} =&amp; \frac{u_{death} H\left( t \right)}{N} \\
-\frac{\mathrm{d} \mathrm{accumulation}_{I}\left( t \right)}{\mathrm{d}t} =&amp; I\left( t \right)
-\end{align}
- \]</p><pre><code class="language-julia hljs">u0init = [
-    S =&gt; 0.9 * NN,
-    E =&gt; 0.05 * NN,
-    I =&gt; 0.01 * NN,
-    R =&gt; 0.02 * NN,
-    H =&gt; 0.01 * NN,
-    D =&gt; 0.01 * NN
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Scenario 3: Limiting Deaths · EasyModelAnalysis.jl</title><meta name="title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta property="og:title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta property="twitter:title" content="Scenario 3: Limiting Deaths · EasyModelAnalysis.jl"/><meta name="description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="twitter:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><meta property="twitter:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><link rel="canonical" href="https://docs.sciml.ai/EasyModelAnalysis/stable/scenarios/scenario3/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="EasyModelAnalysis.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">EasyModelAnalysis.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">EasyModelAnalysis.jl: Quick and Easy Queries to Simulation Results</a></li><li><a class="tocitem" href="../../getting_started/">Getting Started with EasyModelAnalysis</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../../tutorials/sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../../tutorials/datafitting/">Calibrating Models to Data</a></li><li><a class="tocitem" href="../../tutorials/threshold_interventions/">Designing Threshold Interventions</a></li><li><a class="tocitem" href="../../tutorials/probabilistic_thresholds/">Analysis of Threshold Crossing Probabilities Under Uncertainty</a></li><li><a class="tocitem" href="../../tutorials/ensemble_modeling/">Ensemble Modeling</a></li></ul></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../../examples/ASIR/">Analysis of The Asymptomatic SIR Model</a></li><li><a class="tocitem" href="../../examples/SEIRHD/">Analysis of Interventions On The SEIRHD Epidemic Model</a></li><li><a class="tocitem" href="../../examples/petri/">From a Petri net to an SIR model</a></li><li><a class="tocitem" href="../../examples/Carcione2020/">Sensitivity Analysis of the Carcione2020 Epidemic Model</a></li></ul></li><li><span class="tocitem">Scenarios</span><ul><li><a class="tocitem" href="../scenario2/">Scenario 2: Limiting Hospitalizations</a></li><li class="is-active"><a class="tocitem" href>Scenario 3: Limiting Deaths</a><ul class="internal"><li><a class="tocitem" href="#Four-compartment-models"><span>Four compartment models</span></a></li><li><a class="tocitem" href="#Six-week-forecast"><span>Six-week forecast</span></a></li></ul></li><li><a class="tocitem" href="../scenario4/">Scenario 4: Testing and Return to Campus</a></li><li><a class="tocitem" href="../scenario5/">Scenario 5: Bucky model</a></li></ul></li><li><span class="tocitem">API</span><ul><li><a class="tocitem" href="../../api/basic_queries/">Basic Queries</a></li><li><a class="tocitem" href="../../api/data_fitting_calibration/">Data Fitting and Model Calibration</a></li><li><a class="tocitem" href="../../api/sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../../api/threshold_interventions/">Threshold Interventions</a></li><li><a class="tocitem" href="../../api/ensemble_modeling/">Ensemble Modeling</a></li><li><a class="tocitem" href="../../api/reexports/">Reexported API</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Scenarios</a></li><li class="is-active"><a href>Scenario 3: Limiting Deaths</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Scenario 3: Limiting Deaths</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl/blob/main/docs/src/scenarios/scenario3.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Scenario-3:-Limiting-Deaths"><a class="docs-heading-anchor" href="#Scenario-3:-Limiting-Deaths">Scenario 3: Limiting Deaths</a><a id="Scenario-3:-Limiting-Deaths-1"></a><a class="docs-heading-anchor-permalink" href="#Scenario-3:-Limiting-Deaths" title="Permalink"></a></h1><p>How do a latent period and a hospital stay change a six-week forecast? We use illustrative rates and a population of 100,000, measured in units of 10,000. These are synthetic projections, not fits to surveillance data.</p><pre><code class="language-julia hljs">using EasyModelAnalysis, ModelingToolkit, Random
+using SciMLBase: successful_retcode
+Random.seed!(42)
+@independent_variables t
+Dₜ = Differential(t)
+@variables S(t) E(t) I(t) R(t) H(t) D(t) cases(t) accumulation_I(t)
+@parameters expo conv rec hosp death renew
+exposure = expo * S * I</code></pre><p class="math-container">\[ \begin{equation}
+I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo}
+\end{equation}
+ \]</p><h2 id="Four-compartment-models"><a class="docs-heading-anchor" href="#Four-compartment-models">Four compartment models</a><a id="Four-compartment-models-1"></a><a class="docs-heading-anchor-permalink" href="#Four-compartment-models" title="Permalink"></a></h2><p>Write each transition as a flow between compartments. In SEIRHD, exposed people become infectious at rate <code>conv</code>. Hospital admission removes people from circulation, and deaths occur only in hospital. We track both new cases (entries into <code>I</code>) and infectious person-days (the integral of <code>I</code>). Neither counter contributes to population size.</p><pre><code class="language-julia hljs">latent = [
+    (Dₜ(E) ~ exposure - conv * E),
+    (Dₜ(cases) ~ conv * E),
+    (Dₜ(accumulation_I) ~ I)
 ]
-
-tend = 6 * 7
-ts = 0:tend
-prob = ODEProblem(sys, u0init, (0.0, tend))
-sol = solve(prob)
-plot(sol)</code></pre><img src="3b0851e4.svg" alt="Example block output"/><h2 id="Model-Analysis"><a class="docs-heading-anchor" href="#Model-Analysis">Model Analysis</a><a id="Model-Analysis-1"></a><a class="docs-heading-anchor-permalink" href="#Model-Analysis" title="Permalink"></a></h2><h3 id="Question-1"><a class="docs-heading-anchor" href="#Question-1">Question 1</a><a id="Question-1-1"></a><a class="docs-heading-anchor-permalink" href="#Question-1" title="Permalink"></a></h3><blockquote><p>Provide a forecast of cumulative Covid-19 cases and deaths over the 6-week period from May 1 – June 15, 2020 under no interventions, including 90% prediction intervals in your forecasts. Compare the accuracy of the forecasts with true data over the six-week timespan.</p></blockquote><pre><code class="language-julia hljs">get_uncertainty_forecast(prob, [accumulation_I], ts, [u_conv =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">42-element Vector{Matrix{Float64}}:
- [0.0 0.06859915653154794 … 1.0912045083115203 1.1242136179045317]
- [0.0 0.06560553807764849 … 0.471991956655876 0.48293750527584006]
- [0.0 0.07934106518148466 … 4.073541914499148 4.189837629456124]
- [0.0 0.08017673658028851 … 4.2942179724841205 4.412496740406427]
- [0.0 0.08294637729165522 … 4.966360327469066 5.0856030728257355]
- [0.0 0.07952698691846789 … 4.123278657368528 4.240088666328663]
- [0.0 0.07980948318221215 … 4.198160323282694 4.315671258468448]
- [0.0 0.077856477824428 … 3.6647544453910266 3.775409382749572]
- [0.0 0.0709166718007686 … 1.6758842606697346 1.7305698300090897]
- [0.0 0.081138637877811 … 4.538473906396091 4.658018946604242]
- ⋮
- [0.0 0.07992146522247878 … 4.227607124215804 4.345369252094923]
- [0.0 0.06665470017758945 … 0.6697484840283441 0.6874252397532291]
- [0.0 0.07043208147570248 … 1.547279183777716 1.597256984872199]
- [0.0 0.07975468703957515 … 4.183701738890995 4.3010842626662775]
- [0.0 0.07090558520310755 … 1.6729093076354 1.727486696049502]
- [0.0 0.07954040955583062 … 4.126855624523702 4.2437011292229725]
- [0.0 0.08239428846087123 … 4.840178478550491 4.9598586745066555]
- [0.0 0.07105242540394231 … 1.7124307747837981 1.7684422025474054]
- [0.0 0.06485329559811687 … 0.34331980015013275 0.35018143310191957]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob, [accumulation_I], ts, [u_conv =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast_quantiles(prob, [accumulation_I], ts,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2-element Vector{Matrix{Float64}}:
- [0.0; 0.06444283952144138; … ; 0.2777714689307762; 0.2826581909782595;;]
- [0.0; 0.08095812471648772; … ; 4.4934615539329235; 4.612847746732835;;]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob, [accumulation_I], ts,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><img src="dc809f6b.svg" alt="Example block output"/><h3 id="Question-2"><a class="docs-heading-anchor" href="#Question-2">Question 2</a><a id="Question-2-1"></a><a class="docs-heading-anchor-permalink" href="#Question-2" title="Permalink"></a></h3><blockquote><p>Based on the forecasts, do we need additional interventions to keep cumulative Covid deaths under 6000 total? Provide a probability that the cumulative number of Covid deaths will stay under 6000 for the next 6 weeks without any additional interventions.</p></blockquote><pre><code class="language-julia hljs">_prob = remake(prob, tspan = (0.0, 6 * 7.0))
-prob_violating_threshold(_prob, [u_conv =&gt; Uniform(0.0, 1.0)], [accumulation_I &gt; 0.4 * NN]) # TODO: explain 0.4*NN</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.22614782187965526</code></pre><h3 id="Question-3"><a class="docs-heading-anchor" href="#Question-3">Question 3</a><a id="Question-3-1"></a><a class="docs-heading-anchor-permalink" href="#Question-3" title="Permalink"></a></h3><blockquote><p>We are interested in determining how effective it would be to institute a mandatory mask mandate for the duration of the next six weeks. What is the probability of staying below 6000 cumulative deaths if we institute an indefinite mask mandate starting May 1, 2020?</p></blockquote><pre><code class="language-julia hljs">_prob = remake(_prob, p = [u_expo =&gt; 0.02])
-prob_violating_threshold(_prob, [u_conv =&gt; Uniform(0.0, 1.0)], [accumulation_I &gt; 0.4 * NN])</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.0</code></pre><h3 id="Question-4"><a class="docs-heading-anchor" href="#Question-4">Question 4</a><a id="Question-4-1"></a><a class="docs-heading-anchor-permalink" href="#Question-4" title="Permalink"></a></h3><blockquote><p>We are interested in determining how detection rate can affect the accuracy and uncertainty in our forecasts. In particular, suppose we can improve the baseline detection rate by 20%, and the detection rate stays constant throughout the duration of the forecast. Assuming no additional interventions (ignoring Question 3), does that increase the amount of cumulative forecasted cases and deaths after six weeks? How does an increase in the detection rate affect the uncertainty in our estimates? Can you characterize the relationship between detection rate and our forecasts and their uncertainties, and comment on whether improving detection rates would provide decision-makers with better information (i.e., more accurate forecasts and/or narrower prediction intervals)?</p></blockquote><pre><code class="language-julia hljs"># these new equations add I-&gt;D and H-&gt;R  to the model.
-# this says now, that all I are undetected and u_hosp is the detection rate.
-# this assumes there is always hospital capacity
-eqs2 = [Differential(t)(S) ~ -(u_expo / N) * I * S
-        Differential(t)(E) ~ (u_expo / N) * I * S - (u_conv / N) * E
-        Differential(t)(I) ~ (u_conv / N) * E - (u_hosp / N) * I - (u_rec / N) * I -
-                             (u_death / N) * I
-        Differential(t)(R) ~ (u_rec / N) * I + (u_rec / N) * H
-        Differential(t)(H) ~ (u_hosp / N) * I - (u_death / N) * H - (u_rec / N) * H
-        Differential(t)(D) ~ (u_death / N) * H + (u_death / N) * I]
-@named seirhd_detect = ODESystem(eqs2)
-sys2 = add_accumulations(seirhd_detect, [I])
-u0init2 = [
-    S =&gt; 0.9 * NN,
-    E =&gt; 0.05 * NN,
-    I =&gt; 0.01 * NN,
-    R =&gt; 0.02 * NN,
-    H =&gt; 0.01 * NN,
-    D =&gt; 0.01 * NN
+hospital = [
+    (Dₜ(H) ~ hosp * I - death * H),
+    (Dₜ(D) ~ death * H)
 ]
-sys2_ = structural_simplify(sys2)
-@unpack accumulation_I = sys2_
-
-probd = ODEProblem(sys2_, u0init2, (0.0, tend))
-sold = solve(probd; saveat = ts)
-plot(sold)</code></pre><img src="deae745a.svg" alt="Example block output"/><pre><code class="language-julia hljs">sols = []
-u_detects = 0:0.1:1
-for x in u_detects
-    probd = remake(probd, p = [u_hosp =&gt; x])
-    sold = solve(probd; saveat = sold.t)
-    push!(sols, sold)
+baseline = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ conv * E - (rec + hosp) * I),
+    (Dₜ(R) ~ rec * I)
+]
+@mtkcompile seirhd = System([baseline; latent; hospital], t)</code></pre><p class="math-container">\[ \begin{align}
+\frac{\mathrm{d}\mathtt{cases}\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} \\
+\frac{\mathrm{d}\mathtt{accumulation\_I}\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) \\
+\frac{\mathrm{d}S\left( t \right)}{\mathrm{d}t} &amp;=  - I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}R\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{rec} \\
+\frac{\mathrm{d}I\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} - I\left( t \right) ~ \left( \mathtt{hosp} + \mathtt{rec} \right) \\
+\frac{\mathrm{d}H\left( t \right)}{\mathrm{d}t} &amp;=  - H\left( t \right) ~ \mathtt{death} + I\left( t \right) ~ \mathtt{hosp} \\
+\frac{\mathrm{d}E\left( t \right)}{\mathrm{d}t} &amp;=  - E\left( t \right) ~ \mathtt{conv} + I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}D\left( t \right)}{\mathrm{d}t} &amp;= H\left( t \right) ~ \mathtt{death}
+\end{align}
+ \]</p><p>In SEIRD, deaths occur directly from the infectious compartment.</p><pre><code class="language-julia hljs">direct = [
+    (Dₜ(I) ~ conv * E - (rec + death) * I),
+    (Dₜ(D) ~ death * I)
+]
+@mtkcompile seird = System([latent; direct; (Dₜ(S) ~ -exposure); (Dₜ(R) ~ rec * I)], t)</code></pre><p class="math-container">\[ \begin{align}
+\frac{\mathrm{d}\mathtt{cases}\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} \\
+\frac{\mathrm{d}\mathtt{accumulation\_I}\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) \\
+\frac{\mathrm{d}S\left( t \right)}{\mathrm{d}t} &amp;=  - I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}R\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{rec} \\
+\frac{\mathrm{d}I\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} - I\left( t \right) ~ \left( \mathtt{death} + \mathtt{rec} \right) \\
+\frac{\mathrm{d}E\left( t \right)}{\mathrm{d}t} &amp;=  - E\left( t \right) ~ \mathtt{conv} + I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}D\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{death}
+\end{align}
+ \]</p><p>In SIRHD, exposure leads immediately to infection.</p><pre><code class="language-julia hljs">immediate = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ exposure - (rec + hosp) * I),
+    (Dₜ(R) ~ rec * I),
+    (Dₜ(cases) ~ exposure),
+    (Dₜ(accumulation_I) ~ I)
+]
+@mtkcompile sirhd = System([immediate; hospital], t)</code></pre><p class="math-container">\[ \begin{align}
+\frac{\mathrm{d}\mathtt{cases}\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}\mathtt{accumulation\_I}\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) \\
+\frac{\mathrm{d}S\left( t \right)}{\mathrm{d}t} &amp;=  - I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}R\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{rec} \\
+\frac{\mathrm{d}I\left( t \right)}{\mathrm{d}t} &amp;=  - I\left( t \right) ~ \left( \mathtt{hosp} + \mathtt{rec} \right) + I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}H\left( t \right)}{\mathrm{d}t} &amp;=  - H\left( t \right) ~ \mathtt{death} + I\left( t \right) ~ \mathtt{hosp} \\
+\frac{\mathrm{d}D\left( t \right)}{\mathrm{d}t} &amp;= H\left( t \right) ~ \mathtt{death}
+\end{align}
+ \]</p><p>A fourth model returns recovered people to the susceptible pool.</p><pre><code class="language-julia hljs">waning = [
+    (Dₜ(S) ~ renew * R - exposure),
+    (Dₜ(R) ~ rec * I - renew * R)
+]
+@mtkcompile seird_renew = System([latent; direct; waning], t)</code></pre><p class="math-container">\[ \begin{align}
+\frac{\mathrm{d}\mathtt{cases}\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} \\
+\frac{\mathrm{d}\mathtt{accumulation\_I}\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) \\
+\frac{\mathrm{d}S\left( t \right)}{\mathrm{d}t} &amp;= R\left( t \right) ~ \mathtt{renew} - I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}R\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{rec} - R\left( t \right) ~ \mathtt{renew} \\
+\frac{\mathrm{d}I\left( t \right)}{\mathrm{d}t} &amp;= E\left( t \right) ~ \mathtt{conv} - I\left( t \right) ~ \left( \mathtt{death} + \mathtt{rec} \right) \\
+\frac{\mathrm{d}E\left( t \right)}{\mathrm{d}t} &amp;=  - E\left( t \right) ~ \mathtt{conv} + I\left( t \right) ~ S\left( t \right) ~ \mathtt{expo} \\
+\frac{\mathrm{d}D\left( t \right)}{\mathrm{d}t} &amp;= I\left( t \right) ~ \mathtt{death}
+\end{align}
+ \]</p><p>Compare the state sets of the compiled systems. The two counters appear in every model, so exclude them from the compartment comparison.</p><pre><code class="language-julia hljs">compartments(sys) = setdiff(Symbol.(unknowns(sys)), Symbol.([cases, accumulation_I]))
+common = intersect(compartments(seird), compartments(sirhd))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">4-element Vector{Symbol}:
+ Symbol(&quot;S(t)&quot;)
+ Symbol(&quot;R(t)&quot;)
+ Symbol(&quot;I(t)&quot;)
+ Symbol(&quot;D(t)&quot;)</code></pre><pre><code class="language-julia hljs">@assert length(common) == 4
+intersect(common, compartments(seirhd))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">4-element Vector{Symbol}:
+ Symbol(&quot;S(t)&quot;)
+ Symbol(&quot;R(t)&quot;)
+ Symbol(&quot;I(t)&quot;)
+ Symbol(&quot;D(t)&quot;)</code></pre><p>The two SEIRD variants have the same compartments but different flows. Only the second has the return rate <code>renew</code>.</p><pre><code class="language-julia hljs">@assert Set(compartments(seird)) == Set(compartments(seird_renew))
+added = setdiff(Symbol.(parameters(seird_renew)), Symbol.(parameters(seird)))
+@assert Symbol(renew) in added
+added</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">1-element Vector{Symbol}:
+ :renew</code></pre><h2 id="Six-week-forecast"><a class="docs-heading-anchor" href="#Six-week-forecast">Six-week forecast</a><a id="Six-week-forecast-1"></a><a class="docs-heading-anchor-permalink" href="#Six-week-forecast" title="Permalink"></a></h2><pre><code class="language-julia hljs">NN = 10.0
+ts = 0:42
+tspan = (0.0, 42.0)
+rates = [expo =&gt; 0.2, conv =&gt; 0.2, rec =&gt; 0.8, hosp =&gt; 0.2, death =&gt; 0.1]
+u0 = [S =&gt; 9.0, E =&gt; 0.5, I =&gt; 0.1, R =&gt; 0.2, H =&gt; 0.1, D =&gt; 0.1,
+    cases =&gt; 0.0, accumulation_I =&gt; 0.0]
+prob = ODEProblem(seirhd, [u0; rates], tspan)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr38_2" style="color:#56b6c2">ODEProblem</span> with uType <span class="sgr38_2" style="color:#56b6c2">Vector{Float64}</span> and tType <span class="sgr38_2" style="color:#56b6c2">Float64</span>. In-place: <span class="sgr38_2" style="color:#56b6c2">true</span>
+Initialization status: <span class="sgr38_2" style="color:#56b6c2">FULLY_DETERMINED</span>
+Non-trivial mass matrix: <span class="sgr38_2" style="color:#56b6c2">false</span>
+timespan: (0.0, 42.0)
+u0: 8-element Vector{Float64}:
+ 0.0
+ 0.0
+ 9.0
+ 0.2
+ 0.1
+ 0.1
+ 0.5
+ 0.1</code></pre><pre><code class="language-julia hljs">function checked_solve(problem, states)
+    sol = solve(problem; saveat = ts, abstol = 1e-9, reltol = 1e-8)
+    @assert successful_retcode(sol) &amp;&amp; sol.t == ts
+    @assert all(isfinite, Array(sol))
+    total = sum(sol[x] for x in states)
+    @assert all(x -&gt; isapprox(x, NN; atol = 1e-7), total)
+    return sol
 end
-
-# demonstrate that the total infected count is strictly decreasing with increasing detection rate
-is = map(x -&gt; x[accumulation_I][end], sols)
-plot(is)
-@test issorted(is; rev = true)
-
-# deaths decrease with increasing detection rate
-ds = map(x -&gt; x[D][end], sols)
-plot(ds)
-@test issorted(ds; rev = true)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast(_prob, accumulation_I, 0:100,
-    [u_hosp =&gt; Uniform(0.0, 1.0), u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)
-
-plot_uncertainty_forecast(probd, accumulation_I, 0:100,
-    [
-        u_hosp =&gt; Uniform(0.0, 1.0),
-        u_conv =&gt; Uniform(0.0, 1.0)
-    ],
-    6 * 7)</code></pre><blockquote><p>Compute the accuracy of the forecast assuming no mask mandate (ignoring Question 3) in the same way as you did in Question 1 and determine if improving the detection rate improves forecast accuracy.</p></blockquote><h3 id="Question-5"><a class="docs-heading-anchor" href="#Question-5">Question 5</a><a id="Question-5-1"></a><a class="docs-heading-anchor-permalink" href="#Question-5" title="Permalink"></a></h3><blockquote><p>Convert the MechBayes SEIRHD model to an SIRHD model by removing the E compartment. Compute the same six-week forecast that you had done in Question 1a and compare the accuracy of the six-week forecasts with the forecasts done in Question 1a.</p></blockquote><pre><code class="language-julia hljs">prob2 = prob
-get_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><blockquote><p>Further modify the MechBayes SEIRHD model and do a model space exploration and model selection from the following models, based on comparing forecasts of cases and deaths to actual data: SEIRD, SEIRHD, and SIRHD models. Use data from April 1, 2020 – April 30, 2020 from the scenario location (Massachusetts) for fitting these models.  Then make out-of-sample forecasts from the same 6-week period from May 1 – June 15, 2020, and compare with actual data. Comment on the quality of the fit for each of these models.</p></blockquote><pre><code class="language-julia hljs">prob3 = prob
-get_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob2, [accumulation_I], 0:100, [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob2, [accumulation_I], 0:100,
-    [u_conv =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><blockquote><p>Do a 3-way structural model comparison between the SEIRD, SEIRHD, and SIRHD models.</p></blockquote><pre><code class="language-julia hljs">#</code></pre><h3 id="https://github.com/SciML/EasyModelAnalysis.jl/issues/22"><a class="docs-heading-anchor" href="#https://github.com/SciML/EasyModelAnalysis.jl/issues/22">https://github.com/SciML/EasyModelAnalysis.jl/issues/22</a><a id="https://github.com/SciML/EasyModelAnalysis.jl/issues/22-1"></a><a class="docs-heading-anchor-permalink" href="#https://github.com/SciML/EasyModelAnalysis.jl/issues/22" title="Permalink"></a></h3><h3 id="Question-7"><a class="docs-heading-anchor" href="#Question-7">Question 7</a><a id="Question-7-1"></a><a class="docs-heading-anchor-permalink" href="#Question-7" title="Permalink"></a></h3><blockquote><p>What is the latest date we can impose a mandatory mask mandate over the next six weeks to ensure, with 90% probability, that cumulative deaths do not exceed 6000? Can you characterize the following relationship: for every day that we delay implementing a mask mandate, we expect cumulative deaths (over the six-week timeframe) to go up by X?</p></blockquote></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../scenario2/">« Scenario 2: Limiting Hospitalizations</a><a class="docs-footer-nextpage" href="../scenario4/">Scenario 4: Testing and Return to Campus »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.4.0 on <span class="colophon-date" title="Monday 15 April 2024 01:55">Monday 15 April 2024</span>. Using Julia version 1.9.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+states = [S, E, I, R, H, D]
+sol = checked_solve(prob, states)
+plot(sol, idxs = states)</code></pre><img src="9a545e4c.svg" alt="Example block output"/><h3 id="How-uncertain-are-cases-and-deaths?"><a class="docs-heading-anchor" href="#How-uncertain-are-cases-and-deaths?">How uncertain are cases and deaths?</a><a id="How-uncertain-are-cases-and-deaths?-1"></a><a class="docs-heading-anchor-permalink" href="#How-uncertain-are-cases-and-deaths?" title="Permalink"></a></h3><p>Vary the progression rate uniformly and draw 42 trajectories per call. The pointwise 5th and 95th percentiles illustrate a central 90% interval. With so few draws the endpoints are noisy, and each call draws a new sample.</p><pre><code class="language-julia hljs">outputs = [cases, D]
+uncertain = [conv =&gt; Uniform(0.0, 1.0)]
+samples = 42
+paths = get_uncertainty_forecast(prob, outputs, ts, uncertain, samples)
+@assert length(paths) == samples &amp;&amp; all(path -&gt; all(isfinite, path), paths)
+first(paths)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2×43 Matrix{Float64}:
+ 0.0  0.305249  0.654678  1.08014   …  7.55118  7.55137  7.55152  7.55162
+ 0.1  0.11101   0.125303  0.144132     1.63926  1.64792  1.65575  1.66284</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob, outputs, ts, uncertain, samples)</code></pre><pre><code class="language-julia hljs">lo, hi = get_uncertainty_forecast_quantiles(prob, outputs, ts, uncertain, samples)
+@assert all(isfinite, lo) &amp;&amp; all(isfinite, hi) &amp;&amp; all(lo .&lt;= hi)
+lo[end, :], hi[end, :]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">([4.545348969551209, 0.8604108584301713], [7.551915401076271, 1.6752329942311412])</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob, outputs, ts, uncertain, samples)</code></pre><img src="d8fa18da.svg" alt="Example block output"/><h3 id="Does-reducing-transmission-lower-the-chance-of-crossing-a-death-threshold?"><a class="docs-heading-anchor" href="#Does-reducing-transmission-lower-the-chance-of-crossing-a-death-threshold?">Does reducing transmission lower the chance of crossing a death threshold?</a><a id="Does-reducing-transmission-lower-the-chance-of-crossing-a-death-threshold?-1"></a><a class="docs-heading-anchor-permalink" href="#Does-reducing-transmission-lower-the-chance-of-crossing-a-death-threshold?" title="Permalink"></a></h3><p>Use a cap of 6,000 cumulative deaths (0.6 model units), including the initial 1,000 deaths. Compute the probability of exceeding it without intervention.</p><pre><code class="language-julia hljs">cap = 0.6
+risk = prob_violating_threshold(prob, uncertain, [D &gt; cap])
+@assert 0 &lt;= risk &lt;= 1
+risk</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.9440463169088977</code></pre><p>Model a mask mandate as a tenfold reduction in exposure. The complement of the violation probability is the chance of staying within the cap.</p><pre><code class="language-julia hljs">masked = remake(prob; p = [expo =&gt; 0.02])
+masked_risk = prob_violating_threshold(masked, uncertain, [D &gt; cap])
+@assert 0 &lt;= masked_risk &lt; risk
+1 - masked_risk</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">1.0</code></pre><h3 id="What-if-detection-changes?"><a class="docs-heading-anchor" href="#What-if-detection-changes?">What if detection changes?</a><a id="What-if-detection-changes?-1"></a><a class="docs-heading-anchor-permalink" href="#What-if-detection-changes?" title="Permalink"></a></h3><p>Now allow recovery and death in both infectious and hospitalized people. Detection moves an infectious person into hospital, where they no longer transmit. We assume unlimited hospital capacity.</p><pre><code class="language-julia hljs">detection = [
+    (Dₜ(S) ~ -exposure),
+    (Dₜ(I) ~ conv * E - (hosp + rec + death) * I),
+    (Dₜ(H) ~ hosp * I - (death + rec) * H),
+    (Dₜ(R) ~ rec * (I + H)),
+    (Dₜ(D) ~ death * (I + H))
+]
+@mtkcompile detected = System([latent; detection], t)
+probd = ODEProblem(detected, [u0; rates], tspan)
+sold = checked_solve(probd, states)
+plot(sold, idxs = [I, H, D])</code></pre><img src="bde4daed.svg" alt="Example block output"/><p>Compare person-days and deaths across detection rates, including a 20% increase from 0.2 to 0.24 per day.</p><pre><code class="language-julia hljs">detection_rates = [0.0, 0.1, 0.2, 0.24, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+sols = [checked_solve(remake(probd; p = [hosp =&gt; x]), states) for x in detection_rates]
+person_days = [s[accumulation_I][end] for s in sols]
+deaths = [s[D][end] for s in sols]
+@assert issorted(person_days; rev = true)
+@assert issorted(deaths; rev = true)
+plot(detection_rates, [person_days deaths], label = [&quot;Person-days&quot; &quot;Deaths&quot;])</code></pre><img src="43e12650.svg" alt="Example block output"/><pre><code class="language-julia hljs">joint = [hosp =&gt; Uniform(0.0, 1.0), conv =&gt; Uniform(0.0, 1.0)]
+detected_paths = get_uncertainty_forecast(probd, outputs, ts, joint, samples)
+@assert all(path -&gt; all(isfinite, path), detected_paths)
+plot_uncertainty_forecast(probd, outputs, ts, joint, samples)</code></pre><h3 id="How-does-removing-a-compartment-affect-forecasts?"><a class="docs-heading-anchor" href="#How-does-removing-a-compartment-affect-forecasts?">How does removing a compartment affect forecasts?</a><a id="How-does-removing-a-compartment-affect-forecasts?-1"></a><a class="docs-heading-anchor-permalink" href="#How-does-removing-a-compartment-affect-forecasts?" title="Permalink"></a></h3><p>For SIRHD, move the initial exposed population into the infectious compartment. Since there is no latent period, we vary the exposure rate instead of the progression rate.</p><pre><code class="language-julia hljs">sirhd_op = [S =&gt; 9.0, I =&gt; 0.6, R =&gt; 0.2, H =&gt; 0.1, D =&gt; 0.1, cases =&gt; 0.0,
+    accumulation_I =&gt; 0.0, expo =&gt; 0.2, rec =&gt; 0.8, hosp =&gt; 0.2, death =&gt; 0.1]
+prob2 = ODEProblem(sirhd, sirhd_op, tspan)
+exposure_range = [expo =&gt; Uniform(0.1, 0.3)]
+paths2 = get_uncertainty_forecast(prob2, outputs, ts, exposure_range, samples)
+@assert all(path -&gt; all(isfinite, path), paths2)
+first(paths2)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2×43 Matrix{Float64}:
+ 0.0  0.748967  1.50289   2.18736   …  4.3354   4.3354   4.3354   4.3354
+ 0.1  0.115675  0.143025  0.181571     1.15257  1.15585  1.15882  1.16151</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob2, outputs, ts, exposure_range, samples)</code></pre><pre><code class="language-julia hljs">lo2, hi2 = get_uncertainty_forecast_quantiles(prob2, outputs, ts, exposure_range, samples)
+@assert all(isfinite, lo2) &amp;&amp; all(isfinite, hi2) &amp;&amp; all(lo2 .&lt;= hi2)
+lo2[end, :], hi2[end, :]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">([3.031702689950211, 0.9069878388585948], [8.322473182431171, 1.948341117442514])</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob2, outputs, ts, exposure_range, samples)</code></pre><img src="7c591d00.svg" alt="Example block output"/><p>For SEIRD, combine the hospitalized and infectious populations at day zero. We can again vary the progression rate.</p><pre><code class="language-julia hljs">seird_op = [S =&gt; 9.0, E =&gt; 0.5, I =&gt; 0.2, R =&gt; 0.2, D =&gt; 0.1, cases =&gt; 0.0,
+    accumulation_I =&gt; 0.0, expo =&gt; 0.2, conv =&gt; 0.2, rec =&gt; 0.8, death =&gt; 0.1]
+prob3 = ODEProblem(seird, seird_op, tspan)
+paths3 = get_uncertainty_forecast(prob3, outputs, ts, uncertain, samples)
+@assert all(path -&gt; all(isfinite, path), paths3)
+first(paths3)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2×43 Matrix{Float64}:
+ 0.0  0.38536   0.872485  1.48768   …  8.06625  8.06627  8.06628  8.06629
+ 0.1  0.127382  0.167498  0.220743     1.01847  1.01847  1.01847  1.01848</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob3, outputs, ts, uncertain, samples)</code></pre><pre><code class="language-julia hljs">lo3, hi3 = get_uncertainty_forecast_quantiles(prob3, outputs, ts, uncertain, samples)
+@assert all(isfinite, lo3) &amp;&amp; all(isfinite, hi3) &amp;&amp; all(lo3 .&lt;= hi3)
+lo3[end, :], hi3[end, :]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">([3.206532854162895, 0.4663979768475748], [8.066283133771789, 1.0184757607263035])</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob3, outputs, ts, uncertain, samples)</code></pre><img src="33272734.svg" alt="Example block output"/><p>Compare the three nominal death curves. Their differences reflect both model structure and initial allocation. Ranking the models by predictive accuracy would require held-out observations.</p><pre><code class="language-julia hljs">sol2 = checked_solve(prob2, [S, I, R, H, D])
+sol3 = checked_solve(prob3, [S, E, I, R, D])
+plot(ts, [sol[D] sol2[D] sol3[D]], label = [&quot;SEIRHD&quot; &quot;SIRHD&quot; &quot;SEIRD&quot;],
+    xlabel = &quot;Day&quot;, ylabel = &quot;Cumulative deaths (units of 10,000)&quot;)</code></pre><img src="6cb9f3af.svg" alt="Example block output"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../scenario2/">« Scenario 2: Limiting Hospitalizations</a><a class="docs-footer-nextpage" href="../scenario4/">Scenario 4: Testing and Return to Campus »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 15 December 2026 15:56">Tuesday 15 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
