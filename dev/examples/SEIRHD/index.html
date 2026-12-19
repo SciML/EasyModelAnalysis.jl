@@ -24,28 +24,28 @@ sol = solve(prob)
 @assert [sol[state][1] for state in [S, E, I, R, H, D, cumulative_I]] ==
     [0.9, 0.05, 0.01, 0.2, 0.1, 0.01, 0.0]
 @assert all(isfinite, Array(sol))
-plot(sol)</code></pre><img src="38ac6c3c.svg" alt="Example block output"/><p>Let&#39;s solve a few problems:</p><blockquote><p>Provide a forecast of cumulative Covid-19 cases and deaths over the 6-week period from May 1 – June 15, 2020 under no interventions, including 90% prediction intervals in your forecasts. Compare the accuracy of the forecasts with true data over the six-week timespan.</p></blockquote><pre><code class="language-julia hljs">get_uncertainty_forecast(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">42-element Vector{Matrix{Float64}}:
- [0.0 0.009571177649353701 … 2.0669672699721526 2.08765019009239]
- [0.0 0.009558991715852862 … 0.7887653610648283 0.8037255388879497]
- [0.0 0.009577073648479118 … 2.0994266974880547 2.12001300627773]
- [0.0 0.009563851977692267 … 1.9344839990401026 1.9555617041404791]
- [0.0 0.009568579254902091 … 2.041192711189163 2.061952598511906]
- [0.0 0.009578682599182521 … 2.1050931865289826 2.1256623422293304]
- [0.0 0.009563303639769268 … 1.9093808071682614 1.9305328497741803]
- [0.0 0.009566889704869174 … 2.0162889550073433 2.037123174942391]
- [0.0 0.009561720057164559 … 1.7926384168673213 1.814129138125825]
- [0.0 0.009562598930186074 … 1.867891901531638 1.8891661018696073]
+plot(sol)</code></pre><img src="3f7d4bb4.svg" alt="Example block output"/><p>Let&#39;s solve a few problems:</p><blockquote><p>Provide a forecast of cumulative Covid-19 cases and deaths over the 6-week period from May 1 – June 15, 2020 under no interventions, including 90% prediction intervals in your forecasts. Compare the accuracy of the forecasts with true data over the six-week timespan.</p></blockquote><pre><code class="language-julia hljs">get_uncertainty_forecast(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">42-element Vector{Matrix{Float64}}:
+ [0.0 0.00956801012950251 … 2.033751347884368 2.054533433484898]
+ [0.0 0.009563787416511602 … 1.931784357118681 1.9528700662602752]
+ [0.0 0.009566736391790608 … 2.01354683762037 2.034389230399015]
+ [0.0 0.009568930805452189 … 2.0453996719379317 2.0661470094887413]
+ [0.0 0.009573761567106528 … 2.0841635538257393 2.104795096994098]
+ [0.0 0.009563290697282062 … 1.9087228592891312 1.9298768469161136]
+ [0.0 0.009574619035611966 … 2.0886925706101227 2.1093105750129824]
+ [0.0 0.009565201820437928 … 1.979548481014503 2.0004922187338083]
+ [0.0 0.009571433975397128 … 2.0689686716188977 2.0896456120722813]
+ [0.0 0.009567019800295933 … 2.018541815282743 2.0393693202579075]
  ⋮
- [0.0 0.009564356188411385 … 1.9536220141507252 1.9746428618750491]
- [0.0 0.009562431143597573 … 1.8559631546307653 1.877272213254386]
- [0.0 0.009567080289226928 … 2.0195670673936466 2.040391516185894]
- [0.0 0.009565172475968458 … 1.9787536263919303 1.9996997293860872]
- [0.0 0.009562458487247651 … 1.8579717739090815 1.8792749728962679]
- [0.0 0.009578043376433957 … 2.102953257147968 2.1235290495105876]
- [0.0 0.009573211424371517 … 2.080990283288179 2.101631306621026]
- [0.0 0.009563315405979793 … 1.9099760587865164 1.9311263415378104]
- [0.0 0.009560809959986679 … 1.660447741559277 1.682271586476803]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast_quantiles(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)],
+ [0.0 0.009559552933610299 … 1.2096627254333119 1.2306997271055722]
+ [0.0 0.009573044017462003 … 2.0799787782505743 2.100622825197685]
+ [0.0 0.009577423407301944 … 2.10073648330266 2.121318853660654]
+ [0.0 0.009563989269862995 … 1.9400249400882248 1.9610862116632]
+ [0.0 0.009573713345008143 … 2.0838942513529437 2.1045265998194282]
+ [0.0 0.009576035207456934 … 2.0952361358564984 2.1158347714306642]
+ [0.0 0.009571135721456346 … 2.066632464653905 2.08731638507951]
+ [0.0 0.009565276141299366 … 1.9815323076025018 2.002470141693287]
+ [0.0 0.00957852941563443 … 2.1045923826681756 2.125163011011284]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)], 6 * 7)</code></pre><pre><code class="language-julia hljs">get_uncertainty_forecast_quantiles(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)],
     6 * 7)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2-element Vector{Matrix{Float64}}:
- [0.0; 0.009559367205119946; … ; 1.0854780704171956; 1.1053331555942427;;]
- [0.0; 0.009576375899333285; … ; 2.096661398738785; 2.117255825624422;;]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)],
-    6 * 7)</code></pre><img src="9761ed91.svg" alt="Example block output"/><blockquote><p>Based on the forecasts, do we need additional interventions to keep cumulative Covid deaths under 6000 total? Provide a probability that the cumulative number of Covid deaths will stay under 6000 for the next 6 weeks without any additional interventions.</p></blockquote></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../ASIR/">« Analysis of The Asymptomatic SIR Model</a><a class="docs-footer-nextpage" href="../petri/">From a Petri net to an SIR model »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 15 December 2026 15:56">Tuesday 15 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+ [0.0; 0.009559472405447826; … ; 1.1369045789603172; 1.1571223459455309;;]
+ [0.0; 0.009577009153174661; … ; 2.099178303518193; 2.119765341568627;;]</code></pre><pre><code class="language-julia hljs">plot_uncertainty_forecast_quantiles(prob, [cumulative_I], 0:100, [β₁ =&gt; Uniform(0.0, 1.0)],
+    6 * 7)</code></pre><img src="79cf4167.svg" alt="Example block output"/><blockquote><p>Based on the forecasts, do we need additional interventions to keep cumulative Covid deaths under 6000 total? Provide a probability that the cumulative number of Covid deaths will stay under 6000 for the next 6 weeks without any additional interventions.</p></blockquote></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../ASIR/">« Analysis of The Asymptomatic SIR Model</a><a class="docs-footer-nextpage" href="../petri/">From a Petri net to an SIR model »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 19 December 2026 03:57">Saturday 19 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
