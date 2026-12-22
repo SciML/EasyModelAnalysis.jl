@@ -16,7 +16,7 @@ SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 UnPack = "3a884ed6-31ef-47d7-9d2a-63182c4928ed"
 
 [sources]
-EasyModelAnalysis = {path = "/home/runner/work/EasyModelAnalysis.jl/EasyModelAnalysis.jl"}
+EasyModelAnalysis = {path = "/home/runner/_work/EasyModelAnalysis.jl/EasyModelAnalysis.jl"}
 
 [compat]
 DifferentialEquations = "7, 8.0"
