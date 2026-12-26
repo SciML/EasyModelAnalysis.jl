@@ -195,7 +195,6 @@ function get_uncertainty_forecast(prob, sym, t, uncertainp, samples)
             p = ps
         )
     end
-    prob_func(prob, i, repeat) = sample_prob(prob)
     prob_func(prob, ctx) = sample_prob(prob)
     eprob = EnsembleProblem(prob, prob_func = prob_func)
     esol = solve(eprob, nothing, EnsembleSerial(), saveat = t, trajectories = samples)
@@ -243,7 +242,6 @@ function get_uncertainty_forecast_quantiles(
             p = ps
         )
     end
-    prob_func(prob, i, repeat) = sample_prob(prob)
     prob_func(prob, ctx) = sample_prob(prob)
     eprob = EnsembleProblem(prob, prob_func = prob_func)
 
