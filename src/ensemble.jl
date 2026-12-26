@@ -49,7 +49,6 @@ struct EnsembleProbForwarder{P}
     all_probs::P
 end
 
-(f::EnsembleProbForwarder)(prob, i::Integer, repeat) = f.all_probs[i]
 (f::EnsembleProbForwarder)(prob, ctx) = f.all_probs[ctx.sim_id]
 
 """
