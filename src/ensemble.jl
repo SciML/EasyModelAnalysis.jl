@@ -33,7 +33,7 @@ weights = ensemble_weights(sol, [x => observed_x, y => observed_y])
 function ensemble_weights(sol::EnsembleSolution, data_ensem)
     obs = first.(data_ensem)
     predictions = reduce(
-        vcat, reduce(hcat, [sol.u[i][s] for i in 1:length(sol.u)]) for s in obs
+        vcat, [reduce(hcat, [sol.u[i][s] for i in 1:length(sol.u)]) for s in obs]
     )
     data = reduce(
         vcat,
