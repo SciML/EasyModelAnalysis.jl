@@ -88,6 +88,15 @@ sol = solve(enprob, Tsit5(); saveat = t_ensem, trajectories = length(probs));
 
 @test ensemble_weights(sol, data_ensem) ≈ [0.2, 0.5, 0.3]
 
+@testset "Ensemble weights with mixed observation formats" begin
+    measurements = [
+        R => fullR[1:length(t_ensem)],
+        S => (t_ensem, fullS[1:length(t_ensem)]),
+        I => fullI[1:length(t_ensem)],
+    ]
+    @test ensemble_weights(sol, measurements) ≈ weights
+end
+
 ps = [[β => Uniform(0.01, 10.0), γ => Uniform(0.01, 10.0)] for i in 1:3]
 datas = [data_train, data_train, data_train]
 enprobs = bayesian_ensemble(probs, ps, datas)
