@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Ensemble Modeling · EasyModelAnalysis.jl</title><meta name="title" content="Ensemble Modeling · EasyModelAnalysis.jl"/><meta property="og:title" content="Ensemble Modeling · EasyModelAnalysis.jl"/><meta property="twitter:title" content="Ensemble Modeling · EasyModelAnalysis.jl"/><meta name="description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="twitter:description" content="Documentation for EasyModelAnalysis.jl."/><meta property="og:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/tutorials/ensemble_modeling/"/><meta property="twitter:url" content="https://docs.sciml.ai/EasyModelAnalysis/stable/tutorials/ensemble_modeling/"/><link rel="canonical" href="https://docs.sciml.ai/EasyModelAnalysis/stable/tutorials/ensemble_modeling/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/favicon.ico" rel="icon" type="image/x-icon"/></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="EasyModelAnalysis.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">EasyModelAnalysis.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">EasyModelAnalysis.jl: Quick and Easy Queries to Simulation Results</a></li><li><a class="tocitem" href="../../getting_started/">Getting Started with EasyModelAnalysis</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../datafitting/">Calibrating Models to Data</a></li><li><a class="tocitem" href="../threshold_interventions/">Designing Threshold Interventions</a></li><li><a class="tocitem" href="../probabilistic_thresholds/">Analysis of Threshold Crossing Probabilities Under Uncertainty</a></li><li class="is-active"><a class="tocitem" href>Ensemble Modeling</a><ul class="internal"><li><a class="tocitem" href="#The-Predictive-Models"><span>The Predictive Models</span></a></li><li><a class="tocitem" href="#Representing-Ensemble-Models-with-the-SciML-EnsembleProblem"><span>Representing Ensemble Models with the SciML EnsembleProblem</span></a></li><li><a class="tocitem" href="#Building-a-Dataset"><span>Building a Dataset</span></a></li><li><a class="tocitem" href="#Candidate-Ensemble"><span>Candidate Ensemble</span></a></li><li><a class="tocitem" href="#Training-the-Ensemble-Model"><span>Training the Ensemble Model</span></a></li><li><a class="tocitem" href="#Forecasting-the-Trained-Ensemble"><span>Forecasting the Trained Ensemble</span></a></li></ul></li></ul></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../../examples/ASIR/">Analysis of The Asymptomatic SIR Model</a></li><li><a class="tocitem" href="../../examples/SEIRHD/">Analysis of Interventions On The SEIRHD Epidemic Model</a></li><li><a class="tocitem" href="../../examples/petri/">From a Petri net to an SIR model</a></li><li><a class="tocitem" href="../../examples/Carcione2020/">Sensitivity Analysis of the Carcione2020 Epidemic Model</a></li></ul></li><li><span class="tocitem">Scenarios</span><ul><li><a class="tocitem" href="../../scenarios/scenario2/">Scenario 2: Limiting Hospitalizations</a></li><li><a class="tocitem" href="../../scenarios/scenario3/">Scenario 3: Limiting Deaths</a></li><li><a class="tocitem" href="../../scenarios/scenario4/">Scenario 4: Testing and Return to Campus</a></li><li><a class="tocitem" href="../../scenarios/scenario5/">Scenario 5: Bucky model</a></li></ul></li><li><span class="tocitem">API</span><ul><li><a class="tocitem" href="../../api/basic_queries/">Basic Queries</a></li><li><a class="tocitem" href="../../api/data_fitting_calibration/">Data Fitting and Model Calibration</a></li><li><a class="tocitem" href="../../api/sensitivity_analysis/">Sensitivity Analysis</a></li><li><a class="tocitem" href="../../api/threshold_interventions/">Threshold Interventions</a></li><li><a class="tocitem" href="../../api/ensemble_modeling/">Ensemble Modeling</a></li><li><a class="tocitem" href="../../api/reexports/">Reexported API</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Ensemble Modeling</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Ensemble Modeling</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SciML/EasyModelAnalysis.jl/blob/main/docs/src/tutorials/ensemble_modeling.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Ensemble-Modeling"><a class="docs-heading-anchor" href="#Ensemble-Modeling">Ensemble Modeling</a><a id="Ensemble-Modeling-1"></a><a class="docs-heading-anchor-permalink" href="#Ensemble-Modeling" title="Permalink"></a></h1><p>Ensemble modeling is the process of building predictors which are combinations of predictive models. In this tutorial we will show how to use EMA.jl to build such ensemble models.</p><h2 id="The-Predictive-Models"><a class="docs-heading-anchor" href="#The-Predictive-Models">The Predictive Models</a><a id="The-Predictive-Models-1"></a><a class="docs-heading-anchor-permalink" href="#The-Predictive-Models" title="Permalink"></a></h2><p>For this tutorial we will use a set of SIR-type models as the basis. In particular, we will use a basic SIR model, an SIRHD, and an SIRHD model with vaccintation. The construction of the models is as follows:</p><pre><code class="language-julia hljs">using DifferentialEquations, Distributions, EasyModelAnalysis, LinearAlgebra, ModelingToolkit, Plots
+using SciMLBase: successful_retcode
+
+@independent_variables t
+@parameters β=0.05 c=10.0 γ=0.25
+@variables S(t)=990.0 I(t)=10.0 R(t)=0.0
+∂ = Differential(t)
+N = S + I + R # This is recognized as a derived variable
+eqs = [∂(S) ~ -β * c * I / N * S,
+    ∂(I) ~ β * c * I / N * S - γ * I,
+    ∂(R) ~ γ * I];
+
+@named sys = ODESystem(eqs, t);
+sys = structural_simplify(sys)
+tspan = (0, 30)
+prob = ODEProblem(sys, [], tspan);
+
+@parameters β=0.1 c=10.0 γ=0.25 ρ=0.1 h=0.1 d=0.1 r=0.1
+@variables S(t)=990.0 I(t)=10.0 R(t)=0.0 H(t)=0.0 D(t)=0.0
+∂ = Differential(t)
+N = S + I + R + H + D # This is recognized as a derived variable
+eqs = [∂(S) ~ -β * c * I / N * S,
+    ∂(I) ~ β * c * I / N * S - γ * I - h * I - ρ * I,
+    ∂(R) ~ γ * I + r * H,
+    ∂(H) ~ h * I - r * H - d * H,
+    ∂(D) ~ ρ * I + d * H];
+
+@named sys2 = ODESystem(eqs, t);
+sys2 = structural_simplify(sys2)
+
+prob2 = ODEProblem(sys2, [], tspan);
+
+@parameters β=0.1 c=10.0 γ=0.25 ρ=0.1 h=0.1 d=0.1 r=0.1 v=0.1
+@parameters β2=0.1 c2=10.0 ρ2=0.1 h2=0.1 d2=0.1 r2=0.1
+@variables S(t)=990.0 I(t)=10.0 R(t)=0.0 H(t)=0.0 D(t)=0.0
+@variables Sv(t)=0.0 Iv(t)=0.0 Rv(t)=0.0 Hv(t)=0.0 Dv(t)=0.0
+@variables I_total(t)
+
+∂ = Differential(t)
+N = S + I + R + H + D + Sv + Iv + Rv + Hv + Dv # This is recognized as a derived variable
+eqs = [∂(S) ~ -β * c * I_total / N * S - v * Sv,
+    ∂(I) ~ β * c * I_total / N * S - γ * I - h * I - ρ * I,
+    ∂(R) ~ γ * I + r * H,
+    ∂(H) ~ h * I - r * H - d * H,
+    ∂(D) ~ ρ * I + d * H,
+    ∂(Sv) ~ -β2 * c2 * I_total / N * Sv + v * Sv,
+    ∂(Iv) ~ β2 * c2 * I_total / N * Sv - γ * Iv - h2 * Iv - ρ2 * Iv,
+    ∂(Rv) ~ γ * I + r2 * H,
+    ∂(Hv) ~ h2 * I - r2 * H - d2 * H,
+    ∂(Dv) ~ ρ2 * I + d2 * H,
+    I_total ~ I + Iv
+];
+
+@named sys3 = ODESystem(eqs, t)
+sys3 = structural_simplify(sys3)
+prob3 = ODEProblem(sys3, [], tspan);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr38_2" style="color:#56b6c2">ODEProblem</span> with uType <span class="sgr38_2" style="color:#56b6c2">Vector{Float64}</span> and tType <span class="sgr38_2" style="color:#56b6c2">Int64</span>. In-place: <span class="sgr38_2" style="color:#56b6c2">true</span>
+Initialization status: <span class="sgr38_2" style="color:#56b6c2">FULLY_DETERMINED</span>
+Non-trivial mass matrix: <span class="sgr38_2" style="color:#56b6c2">false</span>
+timespan: (0, 30)
+u0: 10-element Vector{Float64}:
+   0.0
+ 990.0
+   0.0
+   0.0
+   0.0
+  10.0
+   0.0
+   0.0
+   0.0
+   0.0</code></pre><h2 id="Representing-Ensemble-Models-with-the-SciML-EnsembleProblem"><a class="docs-heading-anchor" href="#Representing-Ensemble-Models-with-the-SciML-EnsembleProblem">Representing Ensemble Models with the SciML EnsembleProblem</a><a id="Representing-Ensemble-Models-with-the-SciML-EnsembleProblem-1"></a><a class="docs-heading-anchor-permalink" href="#Representing-Ensemble-Models-with-the-SciML-EnsembleProblem" title="Permalink"></a></h2><p>The SciML libraries allow for what&#39;s known as an <code>EnsembleProblem</code>, which is an object that solves many simultainous problems and represents the aggregate solution. This object is documented <a href="https://docs.sciml.ai/DiffEqDocs/stable/features/ensemble/">in the DifferentialEquations.jl documentation</a> and has all kinds of features, such as automated GPU acceleration, though we will instead focus just on the subset of features required for this demonstration. To build an EnsembleProblem, the main object is the <code>prob_func</code>, which is a function of <code>(prob, ctx)</code> that uses <code>ctx.sim_id</code> to select the problem for a trajectory. The <code>prob</code> in this case is the prototype problem.</p><p>Thus a simple <code>EnsembleProblem</code> which ensembles the three models built above is as follows:</p><pre><code class="language-julia hljs">probs = [prob, prob2, prob3]
+ensemble_prob_func(prob, ctx) = probs[ctx.sim_id]
+enprob = EnsembleProblem(probs[1]; prob_func = ensemble_prob_func)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">EnsembleProblem with problem ODEProblem</code></pre><p>Here, <code>prob_func</code> returns model <code>i</code> on the <code>i</code>th iteration, and thus if we solve with 3 trajectories we will get the solution to all three models. This looks like:</p><pre><code class="language-julia hljs">sol = solve(enprob; saveat = 1, trajectories = length(probs));
+@assert length(sol.u) == length(probs)
+for (solution, problem) in zip(sol.u, probs)
+    @assert successful_retcode(solution)
+    @assert solution.t == collect(0:30)
+    @assert solution.u[1] == problem.u0
+    @assert all(isfinite, Array(solution))
+end</code></pre><p>We can access the 3 solutions as <code>sol.u[i]</code> respectively. Let&#39;s get the time series for <code>S</code> from each of the models:</p><pre><code class="language-julia hljs">[solution[S] for solution in sol.u]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Vector{Float64}}:
+ [990.0, 984.4093730123019, 977.3332037440274, 968.4242205386798, 957.282278603435, 943.4628366623323, 926.4971045069136, 905.9269390792917, 881.358658078508, 852.527323323953  …  383.1451375581318, 357.64187679149524, 335.40329512351946, 316.13440175421977, 299.52602483086844, 285.256550906208, 273.01861149876646, 262.5360351749718, 253.5631952238792, 245.88553651014627]
+ [990.0, 976.9877627715731, 955.3674385286315, 920.6549105026529, 867.849856852123, 793.6707908864581, 700.0756298173367, 596.1634493045374, 495.0960895905734, 407.5877831258357  …  155.53593825207116, 153.98456096607745, 152.8390273939962, 151.99509675549493, 151.37165409636563, 150.90991193356058, 150.56900477965348, 150.31665130310571, 150.1297932587743, 149.9915839241584]
+ [990.0, 977.0384258995787, 955.8011463660501, 922.6160292794622, 874.308573836707, 810.460539221371, 735.3785788573499, 657.2279530044257, 584.3530117480617, 522.250217498978  …  315.59742815566955, 313.68428513071404, 312.2252743877708, 311.1125820565029, 310.26189443348676, 309.6124265558278, 309.1166618944286, 308.7372859049539, 308.44747511316194, 308.22606684890593]</code></pre><h2 id="Building-a-Dataset"><a class="docs-heading-anchor" href="#Building-a-Dataset">Building a Dataset</a><a id="Building-a-Dataset-1"></a><a class="docs-heading-anchor-permalink" href="#Building-a-Dataset" title="Permalink"></a></h2><p>Now let&#39;s build a dataset from our ensemble model. We will make our dataset for <code>S</code>, <code>I</code>, and <code>R</code> by taking a linear combination of our models and using the aforementioned interface on the ensemble solution.</p><pre><code class="language-julia hljs">weights = [0.2, 0.5, 0.3]
+data = [
+    S =&gt; vec(sum(stack(weights .* [solution[S] for solution in sol.u]), dims = 2)),
+    I =&gt; vec(sum(stack(weights .* [solution[I] for solution in sol.u]), dims = 2)),
+    R =&gt; vec(sum(stack(weights .* [solution[R] for solution in sol.u]), dims = 2))
+]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Pair{Num, Vector{Float64}}}:
+ S(t) =&gt; [990.0, 978.4872837581206, 959.8907039229363, 930.7971081429012, 887.6739562977607, 828.6661245421069, 755.950809467256, 676.4354983694548, 599.1256799354069, 530.9744214774018  …  249.07622508436282, 242.62594138055198, 237.1677550380332, 232.55820334554227, 228.6696003444025, 225.38999411477022, 222.6232232579086, 220.2867184580334, 218.31177820811158, 216.6407193187802]
+ I(t) =&gt; [10.0, 16.185025499830306, 26.025893653057068, 40.99111156021976, 62.08151477149009, 88.519777329676, 116.50644344934605, 139.8410924929887, 153.00895823302454, 154.34938009674826  …  37.704432425824216, 33.63465253954759, 29.936394095267822, 26.573775002247384, 23.51852499969465, 20.75242915759555, 18.260603240987937, 16.024215520840347, 14.027384254413134, 12.252992234862758]
+ R(t) =&gt; [0.0, 3.256825308989102, 8.60613642828236, 17.20878588645212, 30.588620284852603, 50.36398198727689, 77.61554534853697, 112.11397642624334, 152.0169734110787, 194.37030135743834  …  497.2987172260624, 508.02554578854057, 517.5190156998551, 525.8969962717852, 533.2696014914295, 539.7387426568881, 545.3997010155053, 550.343083438657, 554.6492453795179, 558.3919673939654]</code></pre><pre><code class="language-julia hljs">plot(sol; idxs = S)
+scatter!(data[1][2])</code></pre><img src="0acf7703.svg" alt="Example block output"/><pre><code class="language-julia hljs">plot(sol; idxs = I)
+scatter!(data[2][2])</code></pre><img src="f1bbdd9b.svg" alt="Example block output"/><pre><code class="language-julia hljs">plot(sol; idxs = R)
+scatter!(data[3][2])</code></pre><img src="84fb6d71.svg" alt="Example block output"/><p>Now let&#39;s split that into training, ensembling, and forecast sections:</p><pre><code class="language-julia hljs">fullS = vec(sum(stack(weights .* [solution[S] for solution in sol.u]), dims = 2))
+fullI = vec(sum(stack(weights .* [solution[I] for solution in sol.u]), dims = 2))
+fullR = vec(sum(stack(weights .* [solution[R] for solution in sol.u]), dims = 2))
+
+t_train = 0:14
+data_train = [
+    S =&gt; (t_train, fullS[1:15]),
+    I =&gt; (t_train, fullI[1:15]),
+    R =&gt; (t_train, fullR[1:15])
+]
+t_ensem = 0:21
+data_ensem = [
+    S =&gt; (t_ensem, fullS[1:22]),
+    I =&gt; (t_ensem, fullI[1:22]),
+    R =&gt; (t_ensem, fullR[1:22])
+]
+t_forecast = 0:30
+data_forecast = [
+    S =&gt; (t_forecast, fullS),
+    I =&gt; (t_forecast, fullI),
+    R =&gt; (t_forecast, fullR)
+]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Pair{Num, Tuple{UnitRange{Int64}, Vector{Float64}}}}:
+ S(t) =&gt; (0:30, [990.0, 978.4872837581206, 959.8907039229363, 930.7971081429012, 887.6739562977607, 828.6661245421069, 755.950809467256, 676.4354983694548, 599.1256799354069, 530.9744214774018  …  249.07622508436282, 242.62594138055198, 237.1677550380332, 232.55820334554227, 228.6696003444025, 225.38999411477022, 222.6232232579086, 220.2867184580334, 218.31177820811158, 216.6407193187802])
+ I(t) =&gt; (0:30, [10.0, 16.185025499830306, 26.025893653057068, 40.99111156021976, 62.08151477149009, 88.519777329676, 116.50644344934605, 139.8410924929887, 153.00895823302454, 154.34938009674826  …  37.704432425824216, 33.63465253954759, 29.936394095267822, 26.573775002247384, 23.51852499969465, 20.75242915759555, 18.260603240987937, 16.024215520840347, 14.027384254413134, 12.252992234862758])
+ R(t) =&gt; (0:30, [0.0, 3.256825308989102, 8.60613642828236, 17.20878588645212, 30.588620284852603, 50.36398198727689, 77.61554534853697, 112.11397642624334, 152.0169734110787, 194.37030135743834  …  497.2987172260624, 508.02554578854057, 517.5190156998551, 525.8969962717852, 533.2696014914295, 539.7387426568881, 545.3997010155053, 550.343083438657, 554.6492453795179, 558.3919673939654])</code></pre><h2 id="Candidate-Ensemble"><a class="docs-heading-anchor" href="#Candidate-Ensemble">Candidate Ensemble</a><a id="Candidate-Ensemble-1"></a><a class="docs-heading-anchor-permalink" href="#Candidate-Ensemble" title="Permalink"></a></h2><p>Use the candidate models as an ensemble and estimate their weights from the training data.</p><pre><code class="language-julia hljs">probs = [prob, prob2, prob3]
+enprobs = EnsembleProblem(probs[1]; prob_func = ensemble_prob_func)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">EnsembleProblem with problem ODEProblem</code></pre><p>Let&#39;s see how each candidate model in the ensemble compares against the data:</p><pre><code class="language-julia hljs">sol = solve(enprobs; trajectories = length(probs));
+
+plot(sol; idxs = S)
+scatter!(t_train, data_train[1][2][2])</code></pre><img src="3289d0d6.svg" alt="Example block output"/><pre><code class="language-julia hljs">plot(sol; idxs = I)
+scatter!(t_train, data_train[2][2][2])</code></pre><img src="dca7c577.svg" alt="Example block output"/><pre><code class="language-julia hljs">plot(sol; idxs = R)
+scatter!(t_train, data_train[3][2][2])</code></pre><img src="e38a5571.svg" alt="Example block output"/><h2 id="Training-the-Ensemble-Model"><a class="docs-heading-anchor" href="#Training-the-Ensemble-Model">Training the Ensemble Model</a><a id="Training-the-Ensemble-Model-1"></a><a class="docs-heading-anchor-permalink" href="#Training-the-Ensemble-Model" title="Permalink"></a></h2><p>Now let&#39;s train the ensemble model. We will do that by solving a bit further than the calibration step. Let&#39;s build that solution data:</p><pre><code class="language-julia hljs">plot(sol; idxs = S)
+scatter!(t_ensem, data_ensem[1][2][2])</code></pre><img src="03b37b0a.svg" alt="Example block output"/><p>We can obtain the optimal weights for ensembling by solving a linear regression of the solution&#39;s data against the wanted trajectory:</p><pre><code class="language-julia hljs">sol = solve(enprobs; saveat = t_ensem, trajectories = length(probs));
+ensem_weights = ensemble_weights(sol, data_ensem)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Float64}:
+ 0.19999999999999998
+ 0.5000000000000001
+ 0.3</code></pre><p>Now we can extrapolate forward with these ensemble weights as follows:</p><pre><code class="language-julia hljs">sol = solve(enprobs; saveat = t_ensem, trajectories = length(probs));
+ensem_prediction = sum(stack(ensem_weights .* [solution[S] for solution in sol.u]), dims = 2)
+plot(sol; idxs = S, color = :blue)
+plot!(t_ensem, ensem_prediction, lw = 5, color = :red)
+scatter!(t_ensem, data_ensem[1][2][2])</code></pre><img src="09c1a643.svg" alt="Example block output"/><pre><code class="language-julia hljs">ensem_prediction = sum(stack(ensem_weights .* [solution[I] for solution in sol.u]), dims = 2)
+plot(sol; idxs = I, color = :blue)
+plot!(t_ensem, ensem_prediction, lw = 3, color = :red)
+scatter!(t_ensem, data_ensem[2][2][2])</code></pre><img src="1d2769a7.svg" alt="Example block output"/><h2 id="Forecasting-the-Trained-Ensemble"><a class="docs-heading-anchor" href="#Forecasting-the-Trained-Ensemble">Forecasting the Trained Ensemble</a><a id="Forecasting-the-Trained-Ensemble-1"></a><a class="docs-heading-anchor-permalink" href="#Forecasting-the-Trained-Ensemble" title="Permalink"></a></h2><p>Once we have obtained the ensemble model, we can forecast ahead with it:</p><pre><code class="language-julia hljs">forecast_probs = [remake(problem; tspan = (t_train[1], t_forecast[end]))
+                  for problem in probs]
+forecast_prob_func(prob, ctx) = forecast_probs[ctx.sim_id]
+fit_enprob = EnsembleProblem(forecast_probs[1]; prob_func = forecast_prob_func)
+
+sol = solve(fit_enprob; saveat = t_forecast, trajectories = length(forecast_probs));
+ensem_prediction = sum(stack(ensem_weights .* [solution[S] for solution in sol.u]), dims = 2)
+plot(sol; idxs = S, color = :blue)
+plot!(t_forecast, ensem_prediction, lw = 3, color = :red)
+scatter!(t_forecast, data_forecast[1][2][2])</code></pre><img src="2c9f6826.svg" alt="Example block output"/><pre><code class="language-julia hljs">ensem_prediction = sum(
+    stack([ensem_weights[i] * sol.u[i][I] for i in 1:length(forecast_probs)]), dims = 2)
+plot(sol; idxs = I, color = :blue)
+plot!(t_forecast, ensem_prediction, lw = 3, color = :red)
+scatter!(t_forecast, data_forecast[2][2][2])</code></pre><img src="79f890c0.svg" alt="Example block output"/><pre><code class="language-julia hljs">ensem_prediction = sum(
+    stack([ensem_weights[i] * sol.u[i][R] for i in 1:length(forecast_probs)]), dims = 2)
+plot(sol; idxs = R, color = :blue)
+plot!(t_forecast, ensem_prediction, lw = 3, color = :red)
+scatter!(t_forecast, data_forecast[3][2][2])</code></pre><img src="3134b3a8.svg" alt="Example block output"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../probabilistic_thresholds/">« Analysis of Threshold Crossing Probabilities Under Uncertainty</a><a class="docs-footer-nextpage" href="../../examples/ASIR/">Analysis of The Asymptomatic SIR Model »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 29 December 2026 17:09">Tuesday 29 December 2026</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
